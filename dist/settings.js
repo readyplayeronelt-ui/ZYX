@@ -1,6 +1,6 @@
 /* 可直接修改下面的称呼与两封信；也可在网页右上角「写信」中编辑。 */
 window.WINTER_CONFIG = {
-  id: 'winter-origami-hanabi-v3-202612',
+  id: 'winter-origami-hanabi-v4-202612',
   recipient: '',
   sender: '',
   title: '冬日折纸贺卡 · 湖上花火与极光树',
@@ -11,10 +11,14 @@ window.WINTER_CONFIG = {
     },
     {
       title: '极光下的约定',
-      body: '把每一个平凡却闪闪发光的日子，\n都悄悄挂在这棵极光圣诞树上。'
+      body: '把每一个平凡却闪闪发光的日子，\n都悄悄藏进宝石吊坠里。'
     }
   ],
-  photos: [],
+  photos: [
+    { id: 'keepsake-1', src: 'assets/merry-christmas-card.webp', caption: 'Merry Christmas · Dec 2026' },
+    { id: 'keepsake-2', src: 'assets/girl-teddy-sticker.webp', caption: 'Warm & Cozy' },
+    { id: 'keepsake-3', src: 'card/art/elements/pullout-card-2.webp', caption: '湖上花火大会' }
+  ],
   musicTracks: {
     seal: { title: 'Hedwig’s Theme · John Williams', src: 'assets/hedwigs-theme.mp3' },
     castle: { title: 'Another Day of Sun · La La Land Cast', src: 'assets/another-day-of-sun.mp3' },

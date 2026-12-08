@@ -8,12 +8,23 @@
   let activeTrackKey = '', activeTrackSrc = '', musicTransition = 0, musicChanging = false, musicStarting = false, importTrackKey = 'seal';
   let db, storageReady, importBusy = false, musicImportBusy = false;
 
-  // 3D Origami Greeting Card runtime state
+  // Stage 1: 3D Origami Greeting Card
   let cardScene = null;
   let cardOpen = false;
   let cardSelecting = false;
 
-  // Lakeside dialogue & fireworks rim-light sampler state
+  // Stage 3: Upgraded Aurora Violet Sky + Helical Snowfall Christmas Tree + Golden Gravity Core
+  let auroraSky = null;
+  let tree = {
+    setMode() {},
+    setExpanded() {},
+    toggleExpanded() {},
+    replayEntrance() {},
+    setPhotos() {},
+    setPaused() {},
+  };
+
+  // Stage 2: Lakeside couple rim-light & dialogue
   let dialogueHidden = false;
   let rimSampleTimer = 0;
   const sampleCanvas = document.createElement('canvas');
@@ -35,6 +46,7 @@
     const oldCastle = value.musicTracks?.castle;
     const ownRecording = oldCastle?.src?.startsWith('data:audio/') && /another[\s_-]*day/i.test(oldCastle.title || '');
     result.musicTracks.castle = ownRecording ? { title: oldCastle.title, src: oldCastle.src } : { ...defaults.musicTracks.castle };
+    if (!Array.isArray(result.photos)) result.photos = structuredClone(defaults.photos || []);
     delete result.musicSrc;
     delete result.musicTitle;
     return result;
@@ -54,25 +66,190 @@
   });
   window.hanabiPlayer = sky.player;
 
-  const tree = window.TreeEngine.createTreeScene($('tree-scene'), {
-    onPhotoClick(photo) {
-      const index = config.photos.findIndex((p) => p.id === photo.id);
-      if (index >= 0) showPhoto(index);
-    },
-    onExpandedChange(value) {
-      expanded = value;
-      $('expand-button').querySelector('span').textContent = value ? '聚拢成树' : '展开星光';
-      $('expand-button').setAttribute('aria-pressed', String(value));
-    },
-    onError() {
-      $('render-warning').hidden = false;
-      $('render-warning').textContent = '此浏览器暂时无法显示 3D 圣诞树。请启用浏览器硬件加速，或换用较新的 Chrome / Edge / Safari。';
-    },
-    onPhotoError() {
-      toast('有一张照片未能显示，请在「写信」中重新选择。');
-    },
-  });
-  tree.setPaused(true);
+  /* ── Build Van Cleef & Arpels Vintage Perlée Alhambra Gemstone Bezel SVG ── */
+  function renderVcaBezelSVG(gemIndex = 0) {
+    const svg = $('vca-bezel-svg');
+    if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.replaceChildren();
+
+    const gemThemes = [
+      { hi: '#c9ffe6', mid: '#179c63', lo: '#063b24' }, // Vintage Emerald
+      { hi: '#cdeaff', mid: '#236ee0', lo: '#091f59' }, // Royal Sapphire
+      { hi: '#f4d1ff', mid: '#9847e8', lo: '#381063' }, // Aurora Amethyst
+      { hi: '#ffd4e3', mid: '#cf3467', lo: '#540a24' }, // Pigeon Ruby
+    ];
+    const gem = gemThemes[gemIndex % gemThemes.length];
+
+    // Quatrefoil radial helper matching clip-path
+    const quatR = (a, base) =>
+      base * (0.825 + 0.175 * Math.pow(Math.abs(Math.cos(2 * a)), 0.72) + 0.075 * Math.cos(4 * a));
+
+    function buildCloverPath(base) {
+      const pts = [];
+      const steps = 128;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const r = quatR(a, base);
+        const x = (200 + Math.cos(a) * r).toFixed(2);
+        const y = (200 + Math.sin(a) * r).toFixed(2);
+        pts.push((i === 0 ? 'M' : 'L') + x + ' ' + y);
+      }
+      return pts.join(' ') + ' Z';
+    }
+
+    const defs = document.createElementNS(ns, 'defs');
+    defs.innerHTML = `
+      <linearGradient id="vca-gold-frame" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff8dc"/>
+        <stop offset="22%" stop-color="#ecc56d"/>
+        <stop offset="50%" stop-color="#b4832c"/>
+        <stop offset="78%" stop-color="#f5d585"/>
+        <stop offset="100%" stop-color="#875d18"/>
+      </linearGradient>
+      <radialGradient id="vca-bead-grad" cx="32%" cy="28%" r="70%">
+        <stop offset="0%" stop-color="#fffdf0"/>
+        <stop offset="42%" stop-color="#ecc267"/>
+        <stop offset="100%" stop-color="#7c5416"/>
+      </radialGradient>
+      <radialGradient id="vca-gem-grad" cx="32%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="${gem.hi}"/>
+        <stop offset="44%" stop-color="${gem.mid}"/>
+        <stop offset="100%" stop-color="${gem.lo}"/>
+      </radialGradient>
+      <radialGradient id="vca-diamond-grad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="55%" stop-color="#dff2ff"/>
+        <stop offset="100%" stop-color="#89a9c9"/>
+      </radialGradient>
+    `;
+    svg.appendChild(defs);
+
+    // Outer metallic antique gold sculpted collar (hollow ring using evenodd)
+    const ring = document.createElementNS(ns, 'path');
+    ring.setAttribute('d', `${buildCloverPath(180)} ${buildCloverPath(148)}`);
+    ring.setAttribute('fill', 'url(#vca-gold-frame)');
+    ring.setAttribute('fill-rule', 'evenodd');
+    ring.setAttribute('stroke', '#fff2c4');
+    ring.setAttribute('stroke-width', '1.1');
+    svg.appendChild(ring);
+
+    // Inner filigree stepped gold rim
+    const innerRim = document.createElementNS(ns, 'path');
+    innerRim.setAttribute('d', buildCloverPath(149));
+    innerRim.setAttribute('fill', 'none');
+    innerRim.setAttribute('stroke', '#f8df9c');
+    innerRim.setAttribute('stroke-width', '3.2');
+    svg.appendChild(innerRim);
+
+    const microRim = document.createElementNS(ns, 'path');
+    microRim.setAttribute('d', buildCloverPath(156));
+    microRim.setAttribute('fill', 'none');
+    microRim.setAttribute('stroke', 'rgba(110, 72, 18, 0.55)');
+    microRim.setAttribute('stroke-width', '1.4');
+    svg.appendChild(microRim);
+
+    // 48 signature Van Cleef Perlée gold beads around the outer scalloped contour
+    const beads = 48;
+    for (let i = 0; i < beads; i++) {
+      const a = (i / beads) * Math.PI * 2;
+      const r = quatR(a, 180);
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', (200 + Math.cos(a) * r).toFixed(2));
+      c.setAttribute('cy', (200 + Math.sin(a) * r).toFixed(2));
+      c.setAttribute('r', '7.2');
+      c.setAttribute('fill', 'url(#vca-bead-grad)');
+      c.setAttribute('stroke', 'rgba(92, 60, 14, 0.45)');
+      c.setAttribute('stroke-width', '0.7');
+      svg.appendChild(c);
+    }
+
+    // 4 cardinal vintage cabochon gemstones nestled at the four clover cusps + diamond sparks
+    for (let k = 0; k < 4; k++) {
+      const a = k * (Math.PI / 2) + Math.PI / 4;
+      const gx = 200 + Math.cos(a) * 144;
+      const gy = 200 + Math.sin(a) * 144;
+
+      // Ornate gold prong bezel
+      const collet = document.createElementNS(ns, 'circle');
+      collet.setAttribute('cx', gx.toFixed(2));
+      collet.setAttribute('cy', gy.toFixed(2));
+      collet.setAttribute('r', '13.2');
+      collet.setAttribute('fill', 'url(#vca-gold-frame)');
+      collet.setAttribute('stroke', '#fff4cc');
+      collet.setAttribute('stroke-width', '1');
+      svg.appendChild(collet);
+
+      // Faceted vintage gemstone
+      const stone = document.createElementNS(ns, 'circle');
+      stone.setAttribute('cx', gx.toFixed(2));
+      stone.setAttribute('cy', gy.toFixed(2));
+      stone.setAttribute('r', '9.6');
+      stone.setAttribute('fill', 'url(#vca-gem-grad)');
+      svg.appendChild(stone);
+
+      // Specular diamond glint inside gemstone
+      const glint = document.createElementNS(ns, 'circle');
+      glint.setAttribute('cx', (gx - 3.0).toFixed(2));
+      glint.setAttribute('cy', (gy - 3.0).toFixed(2));
+      glint.setAttribute('r', '2.5');
+      glint.setAttribute('fill', 'rgba(255,255,255,0.85)');
+      svg.appendChild(glint);
+    }
+
+    // 4 subtle micro-pavé diamond accents at N/S/E/W clover crests
+    for (let k = 0; k < 4; k++) {
+      const a = k * (Math.PI / 2);
+      const dx = 200 + Math.cos(a) * 165;
+      const dy = 200 + Math.sin(a) * 165;
+      const diamond = document.createElementNS(ns, 'polygon');
+      diamond.setAttribute(
+        'points',
+        `${dx},${dy - 6.5} ${dx + 4.8},${dy} ${dx},${dy + 6.5} ${dx - 4.8},${dy}`,
+      );
+      diamond.setAttribute('fill', 'url(#vca-diamond-grad)');
+      diamond.setAttribute('stroke', '#fff7dc');
+      diamond.setAttribute('stroke-width', '0.9');
+      svg.appendChild(diamond);
+    }
+  }
+
+  /* ── Initialize Stage 3 Aurora Violet Sky + Upgraded Helical / Golden-Core Tree ── */
+  async function initAuroraTreeStage() {
+    try {
+      const [skyMod, treeMod] = await Promise.all([
+        import('./aurora-violet-sky.js'),
+        import('./aurora-tree.js'),
+      ]);
+      auroraSky = skyMod.createAuroraVioletSky($('aurora-sky-canvas'));
+      tree = treeMod.createAuroraTreeScene($('tree-scene'), {
+        onPhotoClick(photo) {
+          const index = config.photos.findIndex((p) => p.id === photo.id);
+          if (index >= 0) showPhoto(index);
+        },
+        onExpandedChange(value) {
+          expanded = value;
+          $('expand-button').querySelector('span').textContent = value ? '凝聚成树' : '展开金核';
+          $('expand-button').setAttribute('aria-pressed', String(value));
+        },
+        onError() {
+          $('render-warning').hidden = false;
+          $('render-warning').textContent = '此浏览器暂时无法显示 3D 圣诞树，请启用硬件加速或换用较新浏览器。';
+        },
+        onPhotoError() {
+          toast('有一张照片未能显示，请在「写信」中重新选择。');
+        },
+      });
+      window.auroraTreeEngine = tree;
+      tree.setPhotos(config.photos);
+      const inGallery = stage === 'gallery';
+      auroraSky.setPaused(!inGallery);
+      tree.setPaused(!inGallery);
+      if (inGallery) tree.setMode('gallery', { animate: true });
+    } catch (err) {
+      console.error('Failed to init upgraded aurora tree:', err);
+    }
+  }
 
   function toast(message, duration = 3400) {
     clearTimeout(toastTimer);
@@ -97,7 +274,6 @@
     rimSampleTimer = setInterval(() => {
       if (stage !== 'castle' || document.hidden || !fwCanvas || !fwCanvas.width || !sampleCtx) return;
       try {
-        // Sample the upper sky bloom area (y: 12%..58%) to tint the couple's hair/shoulders organically
         const sx = Math.floor(fwCanvas.width * 0.15);
         const sy = Math.floor(fwCanvas.height * 0.12);
         const sw = Math.max(1, Math.floor(fwCanvas.width * 0.7));
@@ -119,7 +295,7 @@
         coupleStage.style.setProperty('--fw-glow-rgb', `${avgR}, ${avgG}, ${avgB}`);
         coupleStage.style.setProperty('--fw-glow-a', alpha);
       } catch {
-        // Fallback if WebGL buffer is read-restricted
+        // ignore WebGL readback limits
       }
     }, 180);
   }
@@ -135,12 +311,8 @@
     const girl = $('bubble-girl');
     boy.classList.remove('visible');
     girl.classList.remove('visible');
-    later(() => {
-      if (stage === 'castle') boy.classList.add('visible');
-    }, 1700);
-    later(() => {
-      if (stage === 'castle') girl.classList.add('visible');
-    }, 4300);
+    later(() => { if (stage === 'castle') boy.classList.add('visible'); }, 1700);
+    later(() => { if (stage === 'castle') girl.classList.add('visible'); }, 4300);
   }
 
   function toggleCoupleDialogue() {
@@ -181,12 +353,14 @@
 
     if (next === 'seal') {
       sky.setMode('seal');
+      auroraSky?.setPaused(true);
       tree.setPaused(true);
       cardScene?.setPaused(false);
       cardScene?.setPulledCard(null);
     }
     if (next === 'castle') {
       cardScene?.setPaused(true);
+      auroraSky?.setPaused(true);
       tree.setPaused(true);
       sky.setMode('castle');
       if (musicPreference !== false) {
@@ -198,11 +372,11 @@
     }
     if (next === 'gallery') {
       cardScene?.setPaused(true);
+      sky.setMode('seal'); // Pause legacy teal sky canvas; use Aurora Violet Snowfall canvas instead!
+      auroraSky?.setPaused(false);
       tree.setPaused(false);
-      tree.setMode('gallery');
-      sky.setMode('aurora');
+      tree.setMode('gallery', { animate: true }); // Triggers helical light-particle contour entrance!
       tree.setPhotos(config.photos);
-      updatePhotoCount();
     }
     updateMusicSource();
     updateMusicButton();
@@ -232,9 +406,7 @@
     }
     cardSelecting = true;
     cardScene?.setPulledCard(id, hitPoint);
-    if (musicPreference !== false) {
-      musicEnabled = true;
-    }
+    if (musicPreference !== false) musicEnabled = true;
 
     if (id === 'card1') {
       later(() => {
@@ -243,14 +415,10 @@
       }, 480);
     } else if (id === 'card2') {
       toast('正在抽出湖上花火请柬…', 1800);
-      later(() => {
-        showStage('castle');
-      }, 620);
+      later(() => showStage('castle'), 620);
     } else if (id === 'card3') {
-      toast('正在前往极地极夜圣诞树…', 1800);
-      later(() => {
-        showStage('gallery');
-      }, 620);
+      toast('正在进入极光紫飘雪圣诞树…', 1800);
+      later(() => showStage('gallery'), 620);
     }
   }
 
@@ -258,8 +426,7 @@
     const letter = config.letters[0] || { title: '', body: '' };
     $('polaroid-letter-title').textContent = letter.title || '给你的圣诞悄悄话';
     $('polaroid-letter-body').textContent =
-      letter.body ||
-      '愿今年冬天也被温柔照亮，\n所有的星光、烟火和极光，\n都替我留在你眼底。\n\n（点右上角「写信」可写下你的专属祝福）';
+      letter.body || '愿今年冬天也被温柔照亮，\n所有的星光、烟火和极光，\n都替我留在你眼底。';
     $('polaroid-letter-sign').textContent = config.sender ? `— ${config.sender}` : '— Warm & Cozy, Dec 2026';
     $('polaroid-card-3d').classList.remove('flipped');
     $('flip-polaroid-btn').textContent = '翻看背面手写信 ↻';
@@ -277,17 +444,12 @@
   $('christmas-card-dialog').addEventListener('close', () => {
     cardScene?.setPulledCard(null);
   });
-
   $('toggle-card-btn').addEventListener('click', () => setCardOpen(!cardOpen));
 
   document.querySelectorAll('[data-pullout]').forEach((btn) => {
     const id = btn.dataset.pullout;
-    btn.addEventListener('pointerenter', () => {
-      if (cardOpen) cardScene?.setHoveredPullout(id);
-    });
-    btn.addEventListener('pointerleave', () => {
-      if (cardOpen) cardScene?.setHoveredPullout(null);
-    });
+    btn.addEventListener('pointerenter', () => { if (cardOpen) cardScene?.setHoveredPullout(id); });
+    btn.addEventListener('pointerleave', () => { if (cardOpen) cardScene?.setHoveredPullout(null); });
     btn.addEventListener('click', () => handlePulloutSelect(id));
   });
 
@@ -327,11 +489,7 @@
       if (!e.isPrimary || e.button !== 0 || stage !== 'seal') return;
       const base = cardScene.getOrbit();
       down = { x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: 0, baseX: base.x, baseY: base.y };
-      lastX = e.clientX;
-      lastY = e.clientY;
-      lastT = down.t0;
-      vx = 0;
-      vy = 0;
+      lastX = e.clientX; lastY = e.clientY; lastT = down.t0; vx = 0; vy = 0;
       stageEl.setPointerCapture(e.pointerId);
     });
 
@@ -341,9 +499,7 @@
       const dt = Math.max(0.004, (now - lastT) / 1000);
       vx = vx * 0.4 + ((e.clientX - lastX) / dt) * 0.6;
       vy = vy * 0.4 + ((e.clientY - lastY) / dt) * 0.6;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      lastT = now;
+      lastX = e.clientX; lastY = e.clientY; lastT = now;
 
       if (down) {
         down.moved = Math.max(down.moved, Math.hypot(e.clientX - down.x0, e.clientY - down.y0));
@@ -374,20 +530,13 @@
       if (isTap) {
         if (cardOpen) {
           const hitPull = cardScene.hitPullout(e.clientX, e.clientY);
-          if (hitPull) {
-            handlePulloutSelect(hitPull.id, hitPull.point);
-            return;
-          }
-          // Tapping the left half or outside the pocket closes the card if desired,
-          // while tapping the right pocket keeps it open
+          if (hitPull) { handlePulloutSelect(hitPull.id, hitPull.point); return; }
           if (cardScene.hitCard(e.clientX, e.clientY)) {
             const rect = stageEl.getBoundingClientRect();
             if (e.clientX < rect.left + rect.width * 0.42) setCardOpen(false);
           }
-        } else {
-          if (cardScene.hitCard(e.clientX, e.clientY)) {
-            setCardOpen(true);
-          }
+        } else if (cardScene.hitCard(e.clientX, e.clientY)) {
+          setCardOpen(true);
         }
       } else if (!reduced.matches) {
         cardScene.releaseOrbit(vx, vy);
@@ -411,20 +560,14 @@
   }
 
   /* ── Global Navigation & Dialog Wiring ── */
-  $('tree-invitation').addEventListener('click', () => {
-    if (stage === 'castle') showStage('gallery');
-  });
-  $('enter-gallery').addEventListener('click', () => showStage('gallery'));
+  $('tree-invitation').addEventListener('click', () => { if (stage === 'castle') showStage('gallery'); });
   $('home-button').addEventListener('click', () => showStage('seal'));
   $('back-button').addEventListener('click', () => showStage(stage === 'gallery' ? 'castle' : 'seal'));
-  $('back-to-letters').addEventListener('click', () => showLetter(0));
   $('retry-show').addEventListener('click', () => sky.player.toggle());
-  $('enable-motion').addEventListener('click', () => {
-    if (!sky.player.isPlaying()) sky.player.toggle();
-  });
+  $('enable-motion').addEventListener('click', () => { if (!sky.player.isPlaying()) sky.player.toggle(); });
   $('expand-button').addEventListener('click', () => tree.toggleExpanded());
+  $('replay-tree-btn').addEventListener('click', () => tree.replayEntrance());
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => showStage(b.dataset.go)));
-  document.querySelectorAll('[data-letter]').forEach((b) => b.addEventListener('click', () => showLetter(Number(b.dataset.letter))));
 
   function openDialog(dialog) {
     if (!dialog.open) dialog.showModal();
@@ -454,26 +597,26 @@
     });
   });
 
-  function showLetter(index) {
-    $('letter-title').textContent = config.letters[index].title || (index ? '第二封信' : '第一封信');
-    $('letter-body').textContent = config.letters[index].body || '在右上角「写信」里写下想对 TA 说的话吧。';
-    $('letter-signature').textContent = config.sender;
-    openDialog($('letter-dialog'));
-    $('letter-dialog').scrollTop = 0;
-  }
+  // Van Cleef Vintage Gemstone Locket: click anywhere on the edge/backdrop outside the pendant to close immediately!
+  $('vca-backdrop-hit').addEventListener('click', (e) => {
+    if (e.target === $('vca-backdrop-hit')) $('photo-dialog').close();
+  });
+  $('vca-pendant-stage').addEventListener('click', (e) => e.stopPropagation());
 
   function showPhoto(index) {
     if (!config.photos.length) return;
     photoIndex = (index + config.photos.length) % config.photos.length;
     const p = config.photos[photoIndex];
     $('large-photo').src = p.src;
-    $('large-photo').alt = p.caption || '挂在圣诞树上的照片';
-    $('large-caption').textContent = p.caption || '';
-    $('photo-position').textContent = `${photoIndex + 1} / ${config.photos.length}`;
+    $('large-photo').alt = p.caption || '宝石相框中的回忆';
+    renderVcaBezelSVG(photoIndex);
+    const multi = config.photos.length > 1;
+    $('previous-photo').hidden = !multi;
+    $('next-photo').hidden = !multi;
     openDialog($('photo-dialog'));
   }
-  $('previous-photo').addEventListener('click', () => showPhoto(photoIndex - 1));
-  $('next-photo').addEventListener('click', () => showPhoto(photoIndex + 1));
+  $('previous-photo').addEventListener('click', (e) => { e.stopPropagation(); showPhoto(photoIndex - 1); });
+  $('next-photo').addEventListener('click', (e) => { e.stopPropagation(); showPhoto(photoIndex + 1); });
   $('photo-dialog').addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') { e.preventDefault(); showPhoto(photoIndex - 1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); showPhoto(photoIndex + 1); }
@@ -523,12 +666,8 @@
     document.title = config.title || '冬日折纸贺卡 · 湖上花火与极光树';
     cardScene?.setRecipient(config.recipient);
     tree.setPhotos(config.photos);
-    updatePhotoCount();
     updateMusicSource();
     renderPhotoList();
-  }
-  function updatePhotoCount() {
-    $('photo-count').textContent = config.photos.length ? `${config.photos.length} 个瞬间，在这里发光` : '留一些位置，给我们的照片';
   }
   function fillEditor() {
     $('edit-recipient').value = config.recipient;
@@ -549,10 +688,7 @@
     }
     config.volume = Number($('music-volume').value);
   }
-  $('edit-button').addEventListener('click', () => {
-    fillEditor();
-    openDialog($('editor-dialog'));
-  });
+  $('edit-button').addEventListener('click', () => { fillEditor(); openDialog($('editor-dialog')); });
   $('letter-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     collectEditor();
@@ -596,25 +732,24 @@
     const selected = [...e.target.files];
     e.target.value = '';
     if (!selected.length) return;
-    if (config.photos.length >= 36) { toast('这棵树最多收藏 36 张照片。'); return; }
+    if (config.photos.length >= 36) { toast('最多收藏 36 枚宝石吊坠。'); return; }
     importBusy = true;
     $('add-photos').disabled = true;
     $('editor-add-photos').disabled = true;
     const capacity = 36 - config.photos.length;
     const files = selected.slice(0, capacity);
     let failed = 0;
-    toast('正在把照片挂上星光…', 8000);
+    toast('正在镶嵌宝石相框…', 8000);
     for (const file of files) {
       try { config.photos.push(await preparePhoto(file)); } catch { failed++; }
     }
     tree.setPhotos(config.photos);
-    updatePhotoCount();
     renderPhotoList();
     await saveState();
     importBusy = false;
     $('add-photos').disabled = false;
     $('editor-add-photos').disabled = false;
-    toast(`已挂上 ${files.length - failed} 张照片。`, 4500);
+    toast(`已挂上 ${files.length - failed} 枚宝石相框。`, 4000);
   });
   function renderPhotoList() {
     $('photo-list').replaceChildren();
@@ -632,7 +767,6 @@
         config.photos = config.photos.filter((photo) => photo.id !== p.id);
         tree.setPhotos(config.photos);
         renderPhotoList();
-        updatePhotoCount();
         await saveState();
       });
       const label = document.createElement('p');
@@ -643,12 +777,8 @@
   }
 
   /* ── Audio Engine ── */
-  function musicKey() {
-    return stage === 'castle' ? 'castle' : stage === 'seal' ? 'seal' : 'tree';
-  }
-  function listeningVolume() {
-    return config.volume * (document.querySelector('dialog[open]') ? 0.35 : 1);
-  }
+  function musicKey() { return stage === 'castle' ? 'castle' : stage === 'seal' ? 'seal' : 'tree'; }
+  function listeningVolume() { return config.volume * (document.querySelector('dialog[open]') ? 0.35 : 1); }
   let requestedTrackKey = '', requestedTrackSrc = '';
   function updateMusicSource() { updateMusicLabel(); switchMusic(musicKey()); }
   function updateMusicLabel() {
@@ -706,48 +836,32 @@
       if (musicEnabled && track.src && audio.paused && !musicStarting) playCurrentMusic(musicTransition);
       return;
     }
-    requestedTrackKey = key;
-    requestedTrackSrc = track.src;
-    const ticket = ++musicTransition;
-    musicChanging = true;
+    requestedTrackKey = key; requestedTrackSrc = track.src;
+    const ticket = ++musicTransition; musicChanging = true;
     if (!audio.paused && audio.volume > 0.001) await fadeMusic(0, 600);
     if (ticket !== musicTransition) return;
-    audio.pause();
-    musicOn = false;
-    activeTrackKey = key;
-    activeTrackSrc = track.src;
+    audio.pause(); musicOn = false;
+    activeTrackKey = key; activeTrackSrc = track.src;
     if (track.src) { audio.src = track.src; audio.load(); }
     else { audio.removeAttribute('src'); audio.load(); }
-    musicChanging = false;
-    updateMusicButton();
+    musicChanging = false; updateMusicButton();
     if (musicEnabled && track.src) await playCurrentMusic(ticket);
   }
   function pauseMusic() {
-    musicEnabled = false;
-    musicPreference = false;
-    musicOn = false;
-    musicTransition++;
-    musicChanging = false;
-    musicStarting = false;
+    musicEnabled = false; musicPreference = false; musicOn = false;
+    musicTransition++; musicChanging = false; musicStarting = false;
     requestedTrackKey = requestedTrackSrc = '';
     cancelAnimationFrame(fadeFrame);
     if (fadeResolve) { fadeResolve(false); fadeResolve = null; }
-    audio.pause();
-    audio.volume = 0;
-    updateMusicButton();
+    audio.pause(); audio.volume = 0; updateMusicButton();
   }
-  function chooseMusic(key) {
-    if (musicImportBusy) return;
-    importTrackKey = key;
-    $('music-input').click();
-  }
+  function chooseMusic(key) { if (!musicImportBusy) { importTrackKey = key; $('music-input').click(); } }
   function toggleMusic() {
     const key = musicKey();
     if (!config.musicTracks[key].src) { chooseMusic(key); return; }
     if (musicOn || ((musicChanging || musicStarting) && musicEnabled)) pauseMusic();
     else {
-      musicPreference = true;
-      musicEnabled = true;
+      musicPreference = true; musicEnabled = true;
       if (key === 'castle') sky.player.armSound();
       updateMusicSource();
     }
@@ -798,6 +912,7 @@
   applyConfig();
   restoreState();
   initOrigamiCardStage();
+  initAuroraTreeStage();
   const params = new URLSearchParams(location.search);
   const initialScene = params.get('scene') === 'hanabi' || location.hash === '#hanabi'
     ? 'castle'
