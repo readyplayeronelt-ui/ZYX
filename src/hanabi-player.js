@@ -120,12 +120,12 @@ export function createHanabi(onUpdate){
     if(!dirty&&w===lastW&&h===lastH&&!playing)return;
     paint(w,h);
     if(playing&&!guides)sound.tick(score[act],time,afterSounds);
-    if(playing&&time>score[act].play[0]+.4&&!requests.has(nextAct()))prepare(nextAct());
+    if(playing&&time>score[act].play[0]+3.2&&!requests.has(nextAct()))prepare(nextAct());
   }
   function setActive(v){active=v;clock=0;if(v){dirty=true;prepare(act);notify(true);}}
   const resetClock=()=>{clock=0;};
   document.addEventListener('visibilitychange',resetClock);
-  return {frame,setActive,armSound:sound.arm,setSoundLevel:sound.setLevel,next(direction=1){choose(act+direction);},toggle,seek,seekShow,getState:state,select:choose,isPlaying:()=>playing,
+  return {frame,setActive,warmup(){prepare(act);},armSound:sound.arm,setSoundLevel:sound.setLevel,next(direction=1){choose(act+direction);},toggle,seek,seekShow,getState:state,select:choose,isPlaying:()=>playing,
     setGuides(value){guides=Boolean(value);dirty=true;notify(true);},
     async renderAt(n,t){
       if(n!==act)choose(n,t);

@@ -12,20 +12,139 @@ async function asset(name) {
     compressed=new Uint8Array(value.length);
     for(let i=0;i<value.length;i++)compressed[i]=value.charCodeAt(i);
   } else {
-    const response=await fetch('assets/hanabi/'+name);
-    if (!response.ok) throw new Error('动作文件载入失败 '+name);
-    compressed=new Uint8Array(await response.arrayBuffer());
+    let lastErr;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch('assets/hanabi/' + name);
+        if (!response.ok) throw new Error('动作文件载入失败 ' + name);
+        compressed = new Uint8Array(await response.arrayBuffer());
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 450 + attempt * 650));
+      }
+    }
+    if (lastErr) throw lastErr;
+  }
+  if (compressed.length >= 2 && (compressed[0] !== 31 || compressed[1] !== 139)) {
+    return compressed;
   }
   if (typeof DecompressionStream==='function') {
-    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
+    try {
+      const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch {
+      return gunzipSync(compressed);
+    }
   }
   return gunzipSync(compressed);
 }
 
+function unpackHPK1(buf) {
+  if (buf.byteOffset & 3) buf = buf.slice();
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (dv.getUint32(0, true) !== 0x314b5048) throw Error('动作包格式有误');
+  const align4 = (n) => (n + 3) & ~3;
+  const frames = dv.getUint32(4, true), sw = dv.getUint32(8, true), sh = dv.getUint32(12, true);
+  const numSegs = dv.getUint32(16, true), numPts = dv.getUint32(20, true);
+  const lw = dv.getUint32(24, true), lh = dv.getUint32(28, true), aw = dv.getUint32(32, true), ah = dv.getUint32(36, true);
+  const nativeW = dv.getUint32(40, true), nativeH = dv.getUint32(44, true), gw = dv.getUint32(48, true), gh = dv.getUint32(52, true);
+  const numRibbons = dv.getUint32(56, true), numStrokes = dv.getUint32(60, true);
+  let off = 64;
+  const times = new Uint32Array(buf.buffer, buf.byteOffset + off, frames); off = align4(off + frames * 4);
+  const segStart = new Uint16Array(buf.buffer, buf.byteOffset + off, numSegs); off = align4(off + numSegs * 2);
+  const segLen = new Uint16Array(buf.buffer, buf.byteOffset + off, numSegs); off = align4(off + numSegs * 2);
+  const dxs = new Int16Array(buf.buffer, buf.byteOffset + off, numPts); off = align4(off + numPts * 2);
+  const dys = new Int16Array(buf.buffer, buf.byteOffset + off, numPts); off = align4(off + numPts * 2);
+  const vx8 = new Int8Array(buf.buffer, buf.byteOffset + off, numPts); off = align4(off + numPts);
+  const vy8 = new Int8Array(buf.buffer, buf.byteOffset + off, numPts); off = align4(off + numPts);
+  const cols6 = buf.subarray(off, off + numPts * 6); off = align4(off + numPts * 6);
+  const fldLen = frames * lw * lh * 3;
+  const fld6 = buf.subarray(off, off + fldLen); off = align4(off + fldLen);
+  const airLen = frames * aw * ah * 4;
+  const air6 = buf.subarray(off, off + airLen); off = align4(off + airLen);
+  const fineCounts = new Uint16Array(buf.buffer, buf.byteOffset + off, frames); off = align4(off + frames * 2);
+  const flowLen = frames * gw * gh * 2;
+  const flowBytes = buf.subarray(off, off + flowLen); off = align4(off + flowLen);
+  const ribbonsBytes = buf.subarray(off, off + numRibbons * 8); off = align4(off + numRibbons * 8);
+  const strokeCounts = new Uint16Array(buf.buffer, buf.byteOffset + off, frames); off = align4(off + frames * 2);
+  const strokesSoA = buf.subarray(off, off + numStrokes * 16); off = align4(off + numStrokes * 16);
+  const branchesLen = dv.getUint32(off, true); off += 4;
+  const v = buf.subarray(off, off + branchesLen);
+
+  const fCounts = new Uint32Array(frames);
+  for (let seg = 0; seg < numSegs; seg++) {
+    const sf = segStart[seg], sl = segLen[seg];
+    for (let k = 0; k < sl; k++) fCounts[sf + k]++;
+  }
+  const s = new Uint8Array(20 + 8 * frames + numPts * 20), sDv = new DataView(s.buffer);
+  sDv.setUint32(0, 1213088308, false); sDv.setUint32(4, frames, true); sDv.setUint32(8, sw, true); sDv.setUint32(12, sh, true);
+  new Uint32Array(s.buffer, 16, frames).set(times);
+  const sOffs = new Uint32Array(s.buffer, 16 + 4 * frames, frames + 1);
+  let sum = 0;
+  for (let f = 0; f < frames; f++) { sOffs[f] = sum; sum += fCounts[f]; }
+  sOffs[frames] = sum;
+  const writePos = new Uint32Array(sOffs), ptsBase = 20 + 8 * frames;
+  let pIdx = 0;
+  for (let seg = 0; seg < numSegs; seg++) {
+    const sf = segStart[seg], sl = segLen[seg], trackId = seg + 1;
+    let xq = 0, yq = 0;
+    for (let k = 0; k < sl; k++) {
+      xq += dxs[pIdx]; yq += dys[pIdx];
+      const outAt = ptsBase + (writePos[sf + k]++) * 20;
+      sDv.setUint16(outAt, Math.min(65535, Math.max(0, xq << 3)), true);
+      sDv.setUint16(outAt + 2, Math.min(65535, Math.max(0, yq << 3)), true);
+      sDv.setInt16(outAt + 4, vx8[pIdx] * 24, true);
+      sDv.setInt16(outAt + 6, vy8[pIdx] * 24, true);
+      sDv.setUint32(outAt + 8, trackId, true);
+      const rq = cols6[pIdx], gq = cols6[numPts + pIdx], bq = cols6[numPts * 2 + pIdx];
+      s[outAt + 12] = (rq << 2) | (rq >> 4);
+      s[outAt + 13] = (gq << 2) | (gq >> 4);
+      s[outAt + 14] = (bq << 2) | (bq >> 4);
+      s[outAt + 15] = cols6[numPts * 3 + pIdx];
+      s[outAt + 16] = cols6[numPts * 4 + pIdx];
+      s[outAt + 17] = cols6[numPts * 5 + pIdx];
+      s[outAt + 18] = k > 0 ? 1 : 0;
+      s[outAt + 19] = k + 1 < sl ? 1 : 0;
+      pIdx++;
+    }
+  }
+
+  const l = new Uint8Array(24 + fldLen + airLen), lDv = new DataView(l.buffer);
+  lDv.setUint32(0, 1212242482, false); lDv.setUint32(4, frames, true);
+  lDv.setUint32(8, lw, true); lDv.setUint32(12, lh, true); lDv.setUint32(16, aw, true); lDv.setUint32(20, ah, true);
+  for (let i = 0; i < fldLen; i++) { const q = fld6[i]; l[24 + i] = (q << 2) | (q >> 4); }
+  for (let i = 0; i < airLen; i++) { const q = air6[i]; l[24 + fldLen + i] = (q << 2) | (q >> 4); }
+
+  const g = new Uint8Array(24 + (frames + 1) * 4 + flowLen + ribbonsBytes.length), gDv = new DataView(g.buffer);
+  gDv.setUint32(0, 1212437553, false); gDv.setUint32(4, frames, true);
+  gDv.setUint32(8, nativeW, true); gDv.setUint32(12, nativeH, true); gDv.setUint32(16, gw, true); gDv.setUint32(20, gh, true);
+  const gOffs = new Uint32Array(g.buffer, 24, frames + 1);
+  let rSum = 0;
+  for (let f = 0; f < frames; f++) { gOffs[f] = rSum; rSum += fineCounts[f]; }
+  gOffs[frames] = rSum;
+  g.set(flowBytes, 24 + (frames + 1) * 4);
+  g.set(ribbonsBytes, 24 + (frames + 1) * 4 + flowLen);
+
+  const uStart = 20 + frames * 4, u = new Uint8Array(uStart + numStrokes * 16), uDv = new DataView(u.buffer);
+  uDv.setUint32(0, 1129469489, false); uDv.setUint32(4, frames, true);
+  uDv.setUint32(8, nativeW, true); uDv.setUint32(12, nativeH, true);
+  const uOffs = new Uint32Array(u.buffer, 16, frames + 1);
+  let kSum = 0;
+  for (let f = 0; f < frames; f++) { uOffs[f] = kSum; kSum += strokeCounts[f]; }
+  uOffs[frames] = kSum;
+  for (let k = 0; k < numStrokes; k++) {
+    const out = uStart + k * 16;
+    for (let c = 0; c < 16; c++) u[out + c] = strokesSoA[c * numStrokes + k];
+  }
+  return [s, l, g, v, u];
+}
+
 export async function loadMotion(profile) {
   const key=profile.assetKey??profile.key;
-  const [raw,light,fine,forks,strokes]=await Promise.all([asset(key+'.hnb.gz'),asset(key+'.light.gz'),asset(key+'.detail.gz'),asset(key+'.branches.gz'),asset(key+'.curves.gz')]);
+  const packed = await asset(key + '.pack.gz');
+  const [raw,light,fine,forks,strokes] = unpackHPK1(packed);
   const branches=JSON.parse(new TextDecoder().decode(forks));
   const lineage=new Map();
   for(const fork of branches){

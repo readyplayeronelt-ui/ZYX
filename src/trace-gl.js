@@ -282,8 +282,8 @@ export function createTraceGL(canvas) {
       gl.uniform1f(sparks.u.blend,blend);gl.uniform1f(sparks.u.passGain,gain);
       gl.drawArrays(gl.POINTS,0,n);
     }
-    if(i>0)points(i-1,.70,.075);
-    points(i,a,.50);
+    if(i>0)points(i-1,.70,.105);
+    points(i,a,.68);
     for(const attr of attrs)gl.disableVertexAttribArray(attr.slot);
     for(const s of curveSlots)gl.disableVertexAttribArray(s);
     gl.useProgram(ribbon.p);gl.uniform4fv(ribbon.u.fit,box);gl.uniform2f(ribbon.u.nativeSize,data.nativeW,data.nativeH);

@@ -34,7 +34,7 @@
 
   const audio = new Audio();
   audio.loop = true;
-  audio.preload = 'metadata';
+  audio.preload = 'none';
   const trackNames = { seal: '折纸贺卡', castle: '湖上花火', tree: '极光圣诞树' };
 
   function normalizeConfig(value) {
@@ -52,18 +52,116 @@
     return result;
   }
 
-  const sky = window.createNightSky($('sky-canvas'), {
-    onShowPhase(phase) {
-      const note = phase.error ? '烟花动作暂时未载入' : phase.ready ? '' : '正在载入烟花轨迹…';
-      if ($('live-status').textContent !== note) $('live-status').textContent = note;
-      $('retry-show').hidden = !phase.error;
-      $('enable-motion').hidden = phase.playing || !phase.ready || !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      $('guide-legend').hidden = !phase.guides;
-      if (phase.name && $('hanabi-act-name').textContent !== phase.name) {
-        $('hanabi-act-name').textContent = phase.name;
+  let skyInstance = null;
+  let skyPromise = null;
+  let pendingSkyMode = 'seal';
+  let pendingSkyPaused = false;
+  let pendingSoundArmed = false;
+  let pendingSoundLevel = 0;
+
+  function handleShowPhase(phase) {
+    // No progress bar / intrusive loading text; show message only if retries fail
+    const note = phase.error ? '烟花动作暂时未载入' : '';
+    if ($('live-status').textContent !== note) $('live-status').textContent = note;
+    $('retry-show').hidden = !phase.error;
+    $('enable-motion').hidden = phase.playing || !phase.ready || !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('guide-legend').hidden = !phase.guides;
+    if (phase.name && $('hanabi-act-name').textContent !== phase.name) {
+      $('hanabi-act-name').textContent = phase.name;
+    }
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (typeof window.createNightSky === 'function') {
+        resolve();
+        return;
       }
+      const existing = document.querySelector(`script[data-lazy-src="${src}"]`);
+      if (existing) {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('load failed')), { once: true });
+        return;
+      }
+      const el = document.createElement('script');
+      el.src = src;
+      el.async = true;
+      el.dataset.lazySrc = src;
+      el.onload = () => resolve();
+      el.onerror = () => {
+        el.remove();
+        reject(new Error('load failed'));
+      };
+      document.head.appendChild(el);
+    });
+  }
+
+  async function ensureNightSky() {
+    if (skyInstance) return skyInstance;
+    if (!skyPromise) {
+      $('live-status').textContent = '';
+      $('retry-show').hidden = true;
+      skyPromise = loadScriptOnce('sky.js')
+        .then(() => {
+          const instance = window.createNightSky($('sky-canvas'), { onShowPhase: handleShowPhase });
+          skyInstance = instance;
+          window.hanabiPlayer = instance.player;
+          instance.setPaused(pendingSkyPaused);
+          instance.setMode(pendingSkyMode);
+          if (pendingSoundArmed) instance.player.armSound();
+          instance.player.setSoundLevel(pendingSoundLevel);
+          return instance;
+        })
+        .catch((err) => {
+          skyPromise = null;
+          if (stage === 'castle') handleShowPhase({ error: true, ready: false, playing: false, guides: false });
+          throw err;
+        });
+    }
+    return skyPromise;
+  }
+
+  const sky = {
+    setMode(mode) {
+      pendingSkyMode = mode;
+      if (skyInstance) skyInstance.setMode(mode);
+      else if (mode === 'castle') ensureNightSky().catch(() => {});
     },
-  });
+    setPaused(v) {
+      pendingSkyPaused = Boolean(v);
+      skyInstance?.setPaused(pendingSkyPaused);
+    },
+    player: {
+      warmup() {
+        return ensureNightSky().then((s) => s.player.warmup?.()).catch(() => {});
+      },
+      armSound() {
+        pendingSoundArmed = true;
+        skyInstance?.player.armSound();
+      },
+      setSoundLevel(level) {
+        pendingSoundLevel = level;
+        skyInstance?.player.setSoundLevel(level);
+      },
+      next(dir = 1) {
+        if (skyInstance) skyInstance.player.next(dir);
+        else ensureNightSky().then((s) => s.player.next(dir)).catch(() => {});
+      },
+      toggle() {
+        if (skyInstance) return skyInstance.player.toggle();
+        ensureNightSky().catch(() => {});
+        return true;
+      },
+      isPlaying() {
+        return skyInstance ? skyInstance.player.isPlaying() : true;
+      },
+      getState() {
+        return skyInstance
+          ? skyInstance.player.getState()
+          : { name: '金穗齐鸣', ready: false, playing: true, error: '' };
+      },
+    },
+  };
   window.hanabiPlayer = sky.player;
 
   /* ── Van Cleef & Arpels 3D WebGL PBR High-Jewelry Showcase Instance ── */
@@ -343,6 +441,7 @@
         openChristmasCardShowcase();
       }, 480);
     } else if (id === 'card2') {
+      sky.player.warmup();
       toast('正在抽出湖上花火请柬…', 1800);
       later(() => showStage('castle'), 620);
     } else if (id === 'card3') {
@@ -862,4 +961,7 @@
       ? 'gallery'
       : 'seal';
   showStage(initialScene);
+  setTimeout(() => {
+    if (stage === 'seal') sky.player.warmup();
+  }, 1500);
 })();
