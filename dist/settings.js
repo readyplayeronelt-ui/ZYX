@@ -1,6 +1,6 @@
 /* 可直接修改下面的称呼与两封信；也可在网页右上角「写信」中编辑。 */
 window.WINTER_CONFIG = {
-  id: 'winter-origami-hanabi-v4-202612',
+  id: 'winter-origami-hanabi-v5-202612',
   recipient: '',
   sender: '',
   title: '冬日折纸贺卡 · 湖上花火与极光树',
@@ -15,9 +15,10 @@ window.WINTER_CONFIG = {
     }
   ],
   photos: [
-    { id: 'keepsake-1', src: 'assets/merry-christmas-card.webp', caption: 'Merry Christmas · Dec 2026' },
-    { id: 'keepsake-2', src: 'assets/girl-teddy-sticker.webp', caption: 'Warm & Cozy' },
-    { id: 'keepsake-3', src: 'card/art/elements/pullout-card-2.webp', caption: '湖上花火大会' }
+    { id: 'keepsake-1', src: 'assets/initial-photo-1.webp', caption: 'Merry Christmas · Dec 2026' },
+    { id: 'keepsake-2', src: 'assets/initial-photo-2.webp', caption: '雪夜街灯下的邂逅' },
+    { id: 'keepsake-3', src: 'assets/initial-photo-3.webp', caption: '河畔共看烟花' },
+    { id: 'keepsake-4', src: 'assets/initial-photo-4.webp', caption: 'Warm & Cozy' }
   ],
   musicTracks: {
     seal: { title: 'Hedwig’s Theme · John Williams', src: 'assets/hedwigs-theme.mp3' },
