@@ -352,7 +352,7 @@ def create_pullout_fireworks_card(w: int = 760, h: int = 1040) -> Image.Image:
 
 
 def create_pullout_aurora_card(w: int = 760, h: int = 1040) -> Image.Image:
-    """Create bespoke illustrated Pull-Out Card #3: 极地极夜圣诞树."""
+    """Create bespoke illustrated Pull-Out Card #3: 极光紫圣诞树."""
     card = make_paper_canvas(w, h, base=(247, 242, 233))
     d = ImageDraw.Draw(card)
 
@@ -362,115 +362,343 @@ def create_pullout_aurora_card(w: int = 760, h: int = 1040) -> Image.Image:
     pad_x, pad_top = 56, 72
     win_w, win_h = w - pad_x * 2, 680
 
-    # Paint a lush polar-night aurora sky + glowing spiral starlight Christmas tree
+    # 1. Deep midnight-amethyst cosmos sky (#04020c -> #0c0620 -> #130a2e -> #060414)
     yy, xx = np.mgrid[0:win_h, 0:win_w].astype(np.float32)
     u = xx / win_w
     v = yy / win_h
 
-    # Deep arctic night gradient
-    r = 6 + 14 * (1 - v) * 0.4 + 10 * v
-    g = 15 + 24 * v
-    b = 34 + 34 * (1 - abs(v - 0.5))
+    stops = np.array([0.0, 0.34, 0.68, 1.0], dtype=np.float32)
+    r = np.interp(v, stops, [4.0, 12.0, 19.0, 6.0])
+    g = np.interp(v, stops, [2.0, 6.0, 10.0, 4.0])
+    b = np.interp(v, stops, [12.0, 32.0, 46.0, 20.0])
 
-    # Sweeping aurora ribbons (emerald -> turquoise -> violet)
-    for idx, (y0, amp, freq, phase, col, strength) in enumerate([
-        (0.24, 0.08, 5.2, 0.4, (74, 240, 206), 0.72),
-        (0.32, 0.06, 7.6, 1.9, (128, 92, 232), 0.54),
-        (0.18, 0.05, 4.0, 3.1, (98, 224, 255), 0.48),
+    # Soft nebula violet wash behind the monumental tree
+    neb_d = np.hypot((u - 0.45) * 1.15, (v - 0.44) * 1.25)
+    nebula = np.exp(-(neb_d ** 2) * 3.1)
+    r += 138.0 * nebula * 0.28
+    g += 72.0 * nebula * 0.28
+    b += 232.0 * nebula * 0.28
+
+    # 2. Flowing Aurora Violet light curtains across v = 0.14..0.44 with vertical curtain rays
+    edge_fade = np.sin(np.clip(u, 0.0, 1.0) * math.pi) ** 0.45
+    ray_tex = (
+        0.55
+        + 0.27 * np.sin(u * 42.0 + np.sin(u * 9.5) * 2.4)
+        + 0.18 * np.cos(u * 78.0 - 1.1)
+    )
+    for idx, (y0, amp, freq, phase, col, lower_fringe, strength) in enumerate([
+        (0.24, 0.075, 5.1, 0.4, (156.0, 78.0, 255.0), (116.0, 186.0, 255.0), 0.72),
+        (0.32, 0.062, 7.2, 1.9, (218.0, 128.0, 255.0), (146.0, 122.0, 255.0), 0.56),
+        (0.18, 0.048, 4.3, 3.3, (245.0, 160.0, 255.0), (116.0, 186.0, 255.0), 0.44),
     ]):
-        ribbon_y = y0 + amp * np.sin(u * freq + phase) + 0.025 * np.cos(u * freq * 2.1 - phase)
+        ribbon_y = (
+            y0
+            + amp * np.sin(u * freq + phase)
+            + 0.022 * np.cos(u * freq * 2.05 - phase)
+        )
         dy = v - ribbon_y
-        curtain = np.exp(-((dy * 7.5) ** 2)) * np.where(dy < 0, np.exp(dy * 5.0), np.exp(-dy * 16.0))
-        shimmer = 0.55 + 0.45 * np.sin(u * 48.0 + idx * 2.3 + np.sin(u * 12.0) * 2.0) ** 2
-        edge_fade = np.sin(np.clip(u, 0, 1) * math.pi) ** 0.45
+        curtain = np.exp(-((dy * 7.8) ** 2)) * np.where(
+            dy < 0, np.exp(dy * 5.2), np.exp(-dy * 15.5)
+        )
+        shimmer = np.clip(ray_tex * (0.72 + 0.28 * np.sin(u * 18.0 + idx * 1.7)), 0.15, 1.15)
+        fringe_w = np.clip((dy + 0.015) / 0.06, 0.0, 1.0) * 0.32
         w_aur = curtain * shimmer * edge_fade * strength
-        r += col[0] * w_aur
-        g += col[1] * w_aur
-        b += col[2] * w_aur
+        r += (col[0] * (1.0 - fringe_w) + lower_fringe[0] * fringe_w) * w_aur
+        g += (col[1] * (1.0 - fringe_w) + lower_fringe[1] * fringe_w) * w_aur
+        b += (col[2] * (1.0 - fringe_w) + lower_fringe[2] * fringe_w) * w_aur
 
-    # Soft cyan glow beneath tree
-    glow_d = np.hypot((u - 0.5) * 1.4, (v - 0.72) * 1.6)
-    glow = np.exp(-(glow_d ** 2) * 4.5)
-    r += 48 * glow
-    g += 135 * glow
-    b += 168 * glow
+    # 3. Flat perspective snowfield ground plane from v = 0.80..1.0
+    horizon_v = 0.80
+    snow_blend = np.clip((v - horizon_v + 0.008) / 0.016, 0.0, 1.0)
+    snow_t = np.clip((v - horizon_v) / (1.0 - horizon_v), 0.0, 1.0) ** 0.72
+    # Cool twilight blue-lavender horizon fading to softly moonlit frosty snow foreground
+    snow_r = 44.0 + (206.0 - 44.0) * snow_t * 0.76 + (220.0 - 206.0) * (snow_t ** 1.4)
+    snow_g = 48.0 + (214.0 - 48.0) * snow_t * 0.78 + (228.0 - 214.0) * (snow_t ** 1.4)
+    snow_b = 86.0 + (242.0 - 86.0) * snow_t * 0.82 + (246.0 - 242.0) * (snow_t ** 1.4)
+
+    # Subtle ambient glacial-blue/violet snow glow under the tree base (u=0.42, v=0.845)
+    tree_pool = np.exp(-((u - 0.42) ** 2 / 0.055 + (v - 0.845) ** 2 / 0.0045))
+    snow_r += 24.0 * tree_pool
+    snow_g += 46.0 * tree_pool
+    snow_b += 74.0 * tree_pool
+
+    # Soft warm golden light pool on snow beneath vintage streetlamp (right foreground)
+    lamp_pool = np.exp(-((u - 0.785) ** 2 / 0.014 + (v - 0.905) ** 2 / 0.0042))
+    snow_r += 68.0 * lamp_pool
+    snow_g += 48.0 * lamp_pool
+    snow_b += 14.0 * lamp_pool
+
+    r = r * (1.0 - snow_blend) + snow_r * snow_blend
+    g = g * (1.0 - snow_blend) + snow_g * snow_blend
+    b = b * (1.0 - snow_blend) + snow_b * snow_blend
 
     sky_arr = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=-1).astype(np.uint8)
-    sky_im = Image.fromarray(sky_arr, "RGB")
+    sky_im = Image.fromarray(sky_arr, "RGB").convert("RGBA")
     sd = ImageDraw.Draw(sky_im, "RGBA")
 
-    # Distant snow hills
-    for layer, (base_y, col) in enumerate([(0.82, (16, 36, 58, 255)), (0.88, (10, 24, 42, 255))]):
-        pts = [(0, win_h)]
-        for x in range(0, win_w + 8, 8):
-            y = int(win_h * (base_y - 0.045 * abs(math.sin(x * 0.008 + layer * 2.1))))
-            pts.append((x, y))
-        pts.append((win_w, win_h))
-        sd.polygon(pts, fill=col)
-
-    # Starfield
     rng = np.random.default_rng(202612)
-    for _ in range(110):
-        sx = int(rng.uniform(12, win_w - 12))
-        sy = int(rng.uniform(12, win_h * 0.75))
-        sr = float(rng.uniform(0.8, 2.2))
-        sd.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(224, 242, 255, int(rng.uniform(110, 235))))
 
-    # Glowing volumetric particle Christmas tree + spiral starlight ribbon in center
-    cx = win_w * 0.5
-    top_y = win_h * 0.24
-    bot_y = win_h * 0.85
+    # 4. Crisp twinkling stars (white, lavender-white, ice-blue) above horizon
+    star_palette = [
+        (255, 255, 255),
+        (244, 217, 255),
+        (217, 236, 255),
+    ]
+    for i in range(132):
+        sx = float(rng.uniform(10, win_w - 10))
+        sy = float(rng.uniform(10, win_h * 0.785))
+        sr = float(rng.uniform(0.65, 1.9))
+        sc = star_palette[i % 3]
+        alpha = int(rng.uniform(120, 245))
+        sd.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(sc[0], sc[1], sc[2], alpha))
+        if i % 11 == 0:
+            sd.line([(sx - sr * 2.5, sy), (sx + sr * 2.5, sy)], fill=(sc[0], sc[1], sc[2], int(alpha * 0.55)), width=1)
+            sd.line([(sx, sy - sr * 2.5), (sx, sy + sr * 2.5)], fill=(sc[0], sc[1], sc[2], int(alpha * 0.55)), width=1)
+
+    # Subtle snowfield frost glints across flat foreground ground
+    for _ in range(150):
+        gx = float(rng.uniform(10, win_w - 10))
+        gy = float(rng.uniform(win_h * 0.808, win_h - 6))
+        gr = float(rng.uniform(0.7, 1.7))
+        sd.ellipse([gx - gr, gy - gr, gx + gr, gy + gr], fill=(248, 252, 255, int(rng.uniform(110, 215))))
+
+    # Subtle dark-violet aurora mist inside pine silhouette for depth against light snow (feathered)
+    bough_backing = Image.new("RGBA", (win_w, win_h), (28, 44, 88, 0))
+    bd = ImageDraw.Draw(bough_backing, "RGBA")
+    cx = win_w * 0.42
+    top_y = win_h * 0.13
+    bot_y = win_h * 0.84
     tree_h = bot_y - top_y
-    # Volumetric shimmering pine cone body
-    for _ in range(1800):
-        t = float(rng.random() ** 0.65)
-        max_r = (t ** 0.94) * (win_w * 0.29)
-        r_dist = max_r * float(rng.random() ** 0.45)
-        ang = float(rng.uniform(0, math.pi * 2))
-        px = cx + math.cos(ang) * r_dist
-        py = top_y + t * tree_h + math.sin(ang) * r_dist * 0.14
-        depth = 0.5 + 0.5 * math.sin(ang)
-        pr = float(rng.uniform(0.9, 2.3)) * (0.65 + 0.45 * depth)
-        c_pick = rng.random()
-        if c_pick < 0.12:
-            col = (255, 224, 140, int(150 + 95 * depth))
-        elif c_pick < 0.48:
-            col = (118, 244, 224, int(115 + 115 * depth))
-        else:
-            col = (94, 186, 255, int(110 + 110 * depth))
-        sd.ellipse([px - pr, py - pr, px + pr, py + pr], fill=col)
+    base_radius = win_w * 0.25
 
-    # Luminous golden-aqua spiral garlands wrapping around the tree
-    for i in range(420):
-        t = i / 420.0
-        radius = (t ** 0.94) * (win_w * 0.295)
-        angle = t * math.pi * 13.0
-        px = cx + math.cos(angle) * radius
-        py = top_y + t * tree_h + math.sin(angle) * radius * 0.16
-        depth = 0.5 + 0.5 * math.sin(angle)
-        if depth > 0.22:
-            pr = 1.6 + 2.4 * depth
-            sd.ellipse([px - pr * 2.2, py - pr * 2.2, px + pr * 2.2, py + pr * 2.2], fill=(170, 246, 255, int(34 * depth)))
-            col = (255, 236, 174, int(190 + 60 * depth)) if i % 4 == 0 else (210, 252, 248, int(165 + 80 * depth))
+    for tier in range(13):
+        t0 = tier / 13.0
+        t1 = (tier + 1.15) / 13.0
+        tier_y = top_y + t0 * tree_h
+        tier_bot = top_y + min(1.0, t1) * tree_h
+        tier_r = (0.11 + 0.88 * (t1 ** 0.92)) * base_radius
+        scollop = tier_r * 0.14
+        pts = [
+            (cx - tier_r * 0.30, tier_y),
+            (cx + tier_r * 0.30, tier_y),
+            (cx + tier_r, tier_bot - scollop * 0.4),
+            (cx + tier_r * 0.52, tier_bot + scollop * 0.35),
+            (cx, tier_bot + scollop * 0.55),
+            (cx - tier_r * 0.52, tier_bot + scollop * 0.35),
+            (cx - tier_r, tier_bot - scollop * 0.4),
+        ]
+        bd.polygon(pts, fill=(28, 44, 88, 125))
+    bough_backing = bough_backing.filter(ImageFilter.GaussianBlur(radius=6.0))
+    sky_im = Image.alpha_composite(sky_im, bough_backing)
+
+    # Soft translucent Ethereal Ghost-Blue internal core mist (transparent white-blue base avoids black fringe)
+    core_layer = Image.new("RGBA", (win_w, win_h), (152, 212, 255, 0))
+    cd = ImageDraw.Draw(core_layer, "RGBA")
+    for k in range(16):
+        kt = 0.16 + 0.74 * (k / 15.0)
+        ky = top_y + kt * tree_h
+        rx = (0.14 + 0.34 * kt) * base_radius
+        ry = 34.0 + 18.0 * kt
+        cd.ellipse(
+            [cx - rx, ky - ry, cx + rx, ky + ry],
+            fill=(152, 212, 255, int(24 + 14 * math.sin(kt * math.pi))),
+        )
+    core_layer = core_layer.filter(ImageFilter.GaussianBlur(radius=22.0))
+    sky_im = Image.alpha_composite(sky_im, core_layer)
+    sd = ImageDraw.Draw(sky_im, "RGBA")
+
+    # Multi-tiered 13-layer frost-white / glacial-blue / silver-lavender / champagne-gold foliage particles
+    for tier in range(13):
+        t_start = tier / 13.0
+        t_span = 1.05 / 13.0
+        n_pts = 115 + tier * 20
+        for _ in range(n_pts):
+            local_u = float(rng.random())
+            t = min(1.0, t_start + local_u * t_span)
+            tier_flare = 0.68 + 0.36 * (local_u ** 0.72)
+            cone_r = (0.045 + 0.96 * (t ** 0.90)) * base_radius * tier_flare
+            ang = float(rng.uniform(0.0, math.pi * 2.0))
+            shell_r = cone_r * (0.30 + 0.70 * (float(rng.random()) ** 0.36))
+            px = cx + math.cos(ang) * shell_r
+            py = top_y + t * tree_h + math.sin(ang) * shell_r * 0.14
+            depth = 0.5 + 0.5 * math.sin(ang)
+            pr = float(rng.uniform(0.85, 2.25)) * (0.7 + 0.45 * depth)
+            pick = float(rng.random())
+            if pick < 0.44:
+                col = (244, 250, 255, int(145 + 100 * depth))
+            elif pick < 0.74:
+                col = (146, 206, 255, int(125 + 110 * depth))
+            elif pick < 0.90:
+                col = (214, 204, 255, int(115 + 105 * depth))
+            else:
+                col = (255, 224, 152, int(165 + 88 * depth))
             sd.ellipse([px - pr, py - pr, px + pr, py + pr], fill=col)
 
-    # Golden crown star at tree apex
-    star_y = top_y - 12
-    for glow_r, alpha in [(42, 34), (24, 78), (11, 180)]:
-        sd.ellipse([cx - glow_r, star_y - glow_r, cx + glow_r, star_y + glow_r], fill=(255, 232, 158, alpha))
+    # 6. Feathered volumetric silk star-trail ribbons wrapping around the tree
+    ribbon_glow = Image.new("RGBA", (win_w, win_h), (186, 212, 255, 0))
+    rg_d = ImageDraw.Draw(ribbon_glow, "RGBA")
+    ribbon_core = Image.new("RGBA", (win_w, win_h), (244, 246, 255, 0))
+    rc_d = ImageDraw.Draw(ribbon_core, "RGBA")
+
+    for r_idx, (phase_off, col_glow, col_core) in enumerate([
+        (0.0, (148, 212, 255), (234, 246, 255)),
+        (math.pi * 0.92, (214, 168, 255), (255, 232, 186)),
+    ]):
+        steps = 280
+        prev = None
+        for i in range(steps):
+            t = 0.02 + 0.96 * (i / (steps - 1))
+            rad = (0.045 + 0.99 * (t ** 0.90)) * base_radius * 1.03
+            ang = phase_off + t * math.pi * 11.2
+            px = cx + math.cos(ang) * rad
+            py = top_y + t * tree_h + math.sin(ang) * rad * 0.145
+            depth = math.sin(ang)
+            if prev is not None and (depth > -0.15 or prev[2] > -0.15):
+                vis = max(0.0, min(1.0, (max(depth, prev[2]) + 0.15) / 1.15))
+                gw = int(round(7 + 8 * vis))
+                cw = max(1, int(round(1.6 + 2.2 * vis)))
+                rg_d.line(
+                    [(prev[0], prev[1]), (px, py)],
+                    fill=(col_glow[0], col_glow[1], col_glow[2], int(82 * vis)),
+                    width=gw,
+                )
+                rc_d.line(
+                    [(prev[0], prev[1]), (px, py)],
+                    fill=(col_core[0], col_core[1], col_core[2], int((145 if r_idx == 1 else 175) * vis)),
+                    width=cw,
+                )
+            prev = (px, py, depth)
+
+    ribbon_glow = ribbon_glow.filter(ImageFilter.GaussianBlur(radius=4.5))
+    ribbon_core = ribbon_core.filter(ImageFilter.GaussianBlur(radius=0.9))
+    sky_im = Image.alpha_composite(sky_im, ribbon_glow)
+    sky_im = Image.alpha_composite(sky_im, ribbon_core)
+    sd = ImageDraw.Draw(sky_im, "RGBA")
+
+    # 7. Four miniature Van Cleef Alhambra golden clover lockets hung along the tree tiers
+    locket_specs = [
+        (0.28, -0.34, (246, 245, 240), (226, 238, 255)),  # 01 White Mother-of-Pearl
+        (0.46, 0.42, (34, 72, 158), (112, 168, 255)),     # 02 Lapis Lazuli
+        (0.64, -0.52, (32, 134, 96), (118, 236, 186)),    # 03 Malachite
+        (0.79, 0.36, (196, 56, 38), (255, 166, 128)),     # 04 Carnelian
+    ]
+    for lt, x_norm, stone_col, glint_col in locket_specs:
+        cone_r = (0.05 + 0.96 * (lt ** 0.90)) * base_radius
+        lx = cx + x_norm * cone_r
+        ly = top_y + lt * tree_h
+        sd.ellipse([lx - 13, ly - 13, lx + 13, ly + 13], fill=(255, 224, 154, 48))
+        sd.line([(lx, ly - 14), (lx, ly - 7)], fill=(238, 202, 118, 175), width=1)
+        r_bead = 4.2
+        off = 3.5
+        for dx, dy in [(0, -off), (0, off), (-off, 0), (off, 0)]:
+            sd.ellipse(
+                [lx + dx - r_bead, ly + dy - r_bead, lx + dx + r_bead, ly + dy + r_bead],
+                fill=(232, 194, 106, 255),
+                outline=(184, 138, 52, 255),
+                width=1,
+            )
+        r_in = 3.1
+        off_in = 2.6
+        for dx, dy in [(0, -off_in), (0, off_in), (-off_in, 0), (off_in, 0)]:
+            sd.ellipse(
+                [lx + dx - r_in, ly + dy - r_in, lx + dx + r_in, ly + dy + r_in],
+                fill=(stone_col[0], stone_col[1], stone_col[2], 255),
+            )
+        sd.ellipse([lx - 2.6, ly - 2.6, lx + 2.6, ly + 2.6], fill=(stone_col[0], stone_col[1], stone_col[2], 255))
+        sd.ellipse([lx - 1.3, ly - 1.5, lx + 0.6, ly + 0.4], fill=(glint_col[0], glint_col[1], glint_col[2], 210))
+
+    # 8. Soft atmospheric ice-gold & glacial-blue apex crystal star (Gaussian-feathered glow)
+    star_y = top_y - 10
+    star_halo = Image.new("RGBA", (win_w, win_h), (235, 240, 255, 0))
+    shl_d = ImageDraw.Draw(star_halo, "RGBA")
+    for glow_r, col in [
+        (34, (176, 220, 255, 78)),
+        (19, (255, 234, 184, 135)),
+        (9, (255, 250, 232, 210)),
+    ]:
+        shl_d.ellipse([cx - glow_r, star_y - glow_r, cx + glow_r, star_y + glow_r], fill=col)
+    star_halo = star_halo.filter(ImageFilter.GaussianBlur(radius=11.0))
+    sky_im = Image.alpha_composite(sky_im, star_halo)
+    sd = ImageDraw.Draw(sky_im, "RGBA")
+
     star_pts = []
     for k in range(8):
-        ang = k * math.pi / 4 - math.pi / 2
-        rad = 20 if k % 2 == 0 else 6.0
+        ang = k * math.pi / 4.0 - math.pi / 2.0
+        rad = 17.5 if k % 2 == 0 else 4.8
         star_pts.append((cx + math.cos(ang) * rad, star_y + math.sin(ang) * rad))
-    sd.polygon(star_pts, fill=(255, 246, 206, 255))
+    sd.polygon(star_pts, fill=(255, 248, 224, 255))
 
+    # 9. Real Couple & Vintage Streetlamp Foreground (1/4 streetlamp, 1/6 couple height)
+    fig_path = ASSETS_DIR / "snow-couple-lamp.webp"
+    if fig_path.is_file():
+        fig = Image.open(fig_path).convert("RGBA")
+        lamp_h = max(48, round(tree_h * 0.255))
+        lamp_w = max(24, round(lamp_h * fig.width / fig.height))
+        fig_scaled = fig.resize((lamp_w, lamp_h), Image.LANCZOS)
+
+        fig_cx = int(win_w * 0.745)
+        foot_y = int(win_h * 0.905)
+        paste_x = fig_cx - lamp_w // 2
+        paste_y = foot_y - lamp_h
+
+        # Soft dark-violet contact shadows on snow under couple feet & lamp base
+        shadow_layer = Image.new("RGBA", (win_w, win_h), (28, 24, 62, 0))
+        sh_d = ImageDraw.Draw(shadow_layer, "RGBA")
+        sh_d.ellipse(
+            [paste_x + int(lamp_w * 0.06), foot_y - 4, paste_x + int(lamp_w * 0.68), foot_y + 5],
+            fill=(28, 24, 62, 115),
+        )
+        sh_d.ellipse(
+            [paste_x + int(lamp_w * 0.72), foot_y - 4, paste_x + int(lamp_w * 0.97), foot_y + 5],
+            fill=(28, 24, 62, 120),
+        )
+        shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=4.0))
+        sky_im = Image.alpha_composite(sky_im, shadow_layer)
+
+        # Warm amber radial lantern halo on its own warm-amber RGBA base (zero dark fringe)
+        lamp_halo = Image.new("RGBA", (win_w, win_h), (255, 206, 118, 0))
+        lh_d = ImageDraw.Draw(lamp_halo, "RGBA")
+        lamp_hx = paste_x + int(lamp_w * 0.84)
+        lamp_hy = paste_y + int(lamp_h * 0.145)
+        for hr, alpha in [(26, 48), (15, 92), (8, 145)]:
+            lh_d.ellipse([lamp_hx - hr, lamp_hy - hr, lamp_hx + hr, lamp_hy + hr], fill=(255, 206, 118, alpha))
+        lamp_halo = lamp_halo.filter(ImageFilter.GaussianBlur(radius=6.0))
+        sky_im = Image.alpha_composite(sky_im, lamp_halo)
+        sky_im.alpha_composite(fig_scaled, (paste_x, paste_y))
+        sd = ImageDraw.Draw(sky_im, "RGBA")
+
+    # 10. Multi-depth Bokeh Snowfall over the entire scene
+    # Crisp mid & distant flakes
+    for _ in range(155):
+        fx = float(rng.uniform(4, win_w - 4))
+        fy = float(rng.uniform(4, win_h - 4))
+        fr = float(rng.uniform(0.7, 2.0))
+        sd.ellipse([fx - fr, fy - fr, fx + fr, fy + fr], fill=(250, 252, 255, int(rng.uniform(115, 225))))
+
+    # Foreground large soft bokeh snowballs on pure-white RGBA base (clean luminous bokeh, zero gray rim)
+    bokeh_snow = Image.new("RGBA", (win_w, win_h), (255, 255, 255, 0))
+    bs_d = ImageDraw.Draw(bokeh_snow, "RGBA")
+    for _ in range(28):
+        fx = float(rng.uniform(8, win_w - 8))
+        fy = float(rng.uniform(8, win_h - 8))
+        fr = float(rng.uniform(3.2, 6.0))
+        bs_d.ellipse([fx - fr, fy - fr, fx + fr, fy + fr], fill=(255, 255, 255, int(rng.uniform(62, 130))))
+    bokeh_snow = bokeh_snow.filter(ImageFilter.GaussianBlur(radius=3.4))
+    sky_im = Image.alpha_composite(sky_im, bokeh_snow)
+
+    # Top-left pill badge
     badge_font = load_serif_font(18, italic=True)
     au_overlay = Image.new("RGBA", (win_w, win_h), (0, 0, 0, 0))
     ao_d = ImageDraw.Draw(au_overlay)
-    ao_d.rounded_rectangle([14, 14, 252, 48], radius=17, fill=(8, 18, 34, 155), outline=(146, 234, 224, 115), width=1)
-    ao_d.text((28, 30), "NO. 03  ·  POLAR AURORA", fill=(214, 246, 240, 245), font=badge_font, anchor="lm")
-    sky_im = Image.alpha_composite(sky_im.convert("RGBA"), au_overlay).convert("RGB")
+    ao_d.rounded_rectangle(
+        [14, 14, 258, 48],
+        radius=17,
+        fill=(18, 10, 38, 165),
+        outline=(212, 178, 248, 125),
+        width=1,
+    )
+    ao_d.text((28, 30), "NO. 03  ·  AURORA VIOLET", fill=(238, 224, 255, 245), font=badge_font, anchor="lm")
+    sky_im = Image.alpha_composite(sky_im, au_overlay).convert("RGB")
 
     card.paste(sky_im, (pad_x, pad_top))
     d.rectangle([pad_x, pad_top, pad_x + win_w, pad_top + win_h], outline=(212, 174, 96), width=3)
@@ -481,21 +709,38 @@ def create_pullout_aurora_card(w: int = 760, h: int = 1040) -> Image.Image:
     sub_en = load_serif_font(22, italic=True)
     hint_zh = load_font(22, bold=False)
 
-    d.text((w // 2, pad_top + win_h + 62), "极 地 极 夜 圣 诞 树", fill=(48, 38, 32), font=title_zh, anchor="mm")
-    d.text((w // 2, pad_top + win_h + 114), "Aurora Starlight & Photo Tree", fill=(168, 128, 62), font=sub_en, anchor="mm")
+    d.text((w // 2, pad_top + win_h + 62), "极 光 紫 圣 诞 树", fill=(48, 38, 32), font=title_zh, anchor="mm")
+    d.text((w // 2, pad_top + win_h + 114), "Aurora Violet & Snowfall Tree", fill=(168, 128, 62), font=sub_en, anchor="mm")
 
     cy = pad_top + win_h + 158
     d.line([(w // 2 - 140, cy), (w // 2 - 22, cy)], fill=(210, 172, 92), width=2)
     d.line([(w // 2 + 22, cy), (w // 2 + 140, cy)], fill=(210, 172, 92), width=2)
     d.polygon([(w // 2, cy - 8), (w // 2 + 8, cy), (w // 2, cy + 8), (w // 2 - 8, cy)], fill=(210, 172, 92))
 
-    d.text((w // 2, pad_top + win_h + 206), "轻触抽出 · 收藏极光下的回忆", fill=(122, 104, 86), font=hint_zh, anchor="mm")
+    d.text((w // 2, pad_top + win_h + 206), "轻触抽出 · 收藏极光雪夜与宝石相框", fill=(122, 104, 86), font=hint_zh, anchor="mm")
     return card
 
 
 def main() -> None:
+    only_pullout_3 = "--only-pullout-3" in sys.argv[1:]
     ELEM_DIR.mkdir(parents=True, exist_ok=True)
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    baked_dir = CARD_DIR / "art" / "baked"
+    baked_dir.mkdir(parents=True, exist_ok=True)
+
+    if only_pullout_3:
+        print("Regenerating Pull-out Card #3 (Aurora Violet & Snowfall Tree)...")
+        card3 = create_pullout_aurora_card(760, 1040)
+        p3 = ELEM_DIR / "pullout-card-3.webp"
+        card3.save(p3, "WEBP", quality=92, method=5)
+
+        im_bake = card3.copy()
+        im_bake.thumbnail((520, 680), Image.LANCZOS)
+        n_im, s_im = bake_card.bake_image(im_bake, is_layer=False, gold_foil=True, tooth=1.35, relief=0.95)
+        n_im.save(baked_dir / "pullout-3-normal.webp", "WEBP", quality=88, method=5)
+        s_im.save(baked_dir / "pullout-3-surface.webp", "WEBP", quality=92, method=5)
+        print("Pull-out Card #3 and baked maps regenerated successfully!")
+        return
 
     # 1. Cut out Image 1 (Girl + Teddy Bear Christmas sticker)
     print("Cutting out Image 1 (girl-teddy-sticker)...")

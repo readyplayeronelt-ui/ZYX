@@ -354,7 +354,7 @@ export function createOrigamiSpread({
     {
       id: 'card3',
       index: 2,
-      label: '极地极夜圣诞树',
+      label: '极光紫圣诞树',
       baseX: 0.54,
       baseY: 0.24,
       baseZ: 0.086,
