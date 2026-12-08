@@ -66,152 +66,24 @@
   });
   window.hanabiPlayer = sky.player;
 
-  /* ── Build Van Cleef & Arpels Vintage Perlée Alhambra Gemstone Bezel SVG ── */
-  function renderVcaBezelSVG(gemIndex = 0) {
-    const svg = $('vca-bezel-svg');
-    if (!svg) return;
-    const ns = 'http://www.w3.org/2000/svg';
-    svg.replaceChildren();
-
-    const gemThemes = [
-      { hi: '#c9ffe6', mid: '#179c63', lo: '#063b24' }, // Vintage Emerald
-      { hi: '#cdeaff', mid: '#236ee0', lo: '#091f59' }, // Royal Sapphire
-      { hi: '#f4d1ff', mid: '#9847e8', lo: '#381063' }, // Aurora Amethyst
-      { hi: '#ffd4e3', mid: '#cf3467', lo: '#540a24' }, // Pigeon Ruby
-    ];
-    const gem = gemThemes[gemIndex % gemThemes.length];
-
-    // Quatrefoil radial helper matching clip-path
-    const quatR = (a, base) =>
-      base * (0.825 + 0.175 * Math.pow(Math.abs(Math.cos(2 * a)), 0.72) + 0.075 * Math.cos(4 * a));
-
-    function buildCloverPath(base) {
-      const pts = [];
-      const steps = 128;
-      for (let i = 0; i <= steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        const r = quatR(a, base);
-        const x = (200 + Math.cos(a) * r).toFixed(2);
-        const y = (200 + Math.sin(a) * r).toFixed(2);
-        pts.push((i === 0 ? 'M' : 'L') + x + ' ' + y);
-      }
-      return pts.join(' ') + ' Z';
+  /* ── Van Cleef & Arpels 3D WebGL PBR High-Jewelry Showcase Instance ── */
+  let vcaShowcase = null;
+  let vcaLoading = null;
+  async function ensureVcaShowcase() {
+    if (vcaShowcase) return vcaShowcase;
+    if (!vcaLoading) {
+      vcaLoading = import('./vca-jewelry.js')
+        .then((mod) => {
+          vcaShowcase = mod.createVcaJewelryShowcase($('vca-webgl-canvas'));
+          window.vcaShowcase = vcaShowcase;
+          return vcaShowcase;
+        })
+        .catch((err) => {
+          console.error('Failed to load 3D VCA showcase:', err);
+          return null;
+        });
     }
-
-    const defs = document.createElementNS(ns, 'defs');
-    defs.innerHTML = `
-      <linearGradient id="vca-gold-frame" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#fff8dc"/>
-        <stop offset="22%" stop-color="#ecc56d"/>
-        <stop offset="50%" stop-color="#b4832c"/>
-        <stop offset="78%" stop-color="#f5d585"/>
-        <stop offset="100%" stop-color="#875d18"/>
-      </linearGradient>
-      <radialGradient id="vca-bead-grad" cx="32%" cy="28%" r="70%">
-        <stop offset="0%" stop-color="#fffdf0"/>
-        <stop offset="42%" stop-color="#ecc267"/>
-        <stop offset="100%" stop-color="#7c5416"/>
-      </radialGradient>
-      <radialGradient id="vca-gem-grad" cx="32%" cy="28%" r="72%">
-        <stop offset="0%" stop-color="${gem.hi}"/>
-        <stop offset="44%" stop-color="${gem.mid}"/>
-        <stop offset="100%" stop-color="${gem.lo}"/>
-      </radialGradient>
-      <radialGradient id="vca-diamond-grad" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="55%" stop-color="#dff2ff"/>
-        <stop offset="100%" stop-color="#89a9c9"/>
-      </radialGradient>
-    `;
-    svg.appendChild(defs);
-
-    // Outer metallic antique gold sculpted collar (hollow ring using evenodd)
-    const ring = document.createElementNS(ns, 'path');
-    ring.setAttribute('d', `${buildCloverPath(180)} ${buildCloverPath(148)}`);
-    ring.setAttribute('fill', 'url(#vca-gold-frame)');
-    ring.setAttribute('fill-rule', 'evenodd');
-    ring.setAttribute('stroke', '#fff2c4');
-    ring.setAttribute('stroke-width', '1.1');
-    svg.appendChild(ring);
-
-    // Inner filigree stepped gold rim
-    const innerRim = document.createElementNS(ns, 'path');
-    innerRim.setAttribute('d', buildCloverPath(149));
-    innerRim.setAttribute('fill', 'none');
-    innerRim.setAttribute('stroke', '#f8df9c');
-    innerRim.setAttribute('stroke-width', '3.2');
-    svg.appendChild(innerRim);
-
-    const microRim = document.createElementNS(ns, 'path');
-    microRim.setAttribute('d', buildCloverPath(156));
-    microRim.setAttribute('fill', 'none');
-    microRim.setAttribute('stroke', 'rgba(110, 72, 18, 0.55)');
-    microRim.setAttribute('stroke-width', '1.4');
-    svg.appendChild(microRim);
-
-    // 48 signature Van Cleef Perlée gold beads around the outer scalloped contour
-    const beads = 48;
-    for (let i = 0; i < beads; i++) {
-      const a = (i / beads) * Math.PI * 2;
-      const r = quatR(a, 180);
-      const c = document.createElementNS(ns, 'circle');
-      c.setAttribute('cx', (200 + Math.cos(a) * r).toFixed(2));
-      c.setAttribute('cy', (200 + Math.sin(a) * r).toFixed(2));
-      c.setAttribute('r', '7.2');
-      c.setAttribute('fill', 'url(#vca-bead-grad)');
-      c.setAttribute('stroke', 'rgba(92, 60, 14, 0.45)');
-      c.setAttribute('stroke-width', '0.7');
-      svg.appendChild(c);
-    }
-
-    // 4 cardinal vintage cabochon gemstones nestled at the four clover cusps + diamond sparks
-    for (let k = 0; k < 4; k++) {
-      const a = k * (Math.PI / 2) + Math.PI / 4;
-      const gx = 200 + Math.cos(a) * 144;
-      const gy = 200 + Math.sin(a) * 144;
-
-      // Ornate gold prong bezel
-      const collet = document.createElementNS(ns, 'circle');
-      collet.setAttribute('cx', gx.toFixed(2));
-      collet.setAttribute('cy', gy.toFixed(2));
-      collet.setAttribute('r', '13.2');
-      collet.setAttribute('fill', 'url(#vca-gold-frame)');
-      collet.setAttribute('stroke', '#fff4cc');
-      collet.setAttribute('stroke-width', '1');
-      svg.appendChild(collet);
-
-      // Faceted vintage gemstone
-      const stone = document.createElementNS(ns, 'circle');
-      stone.setAttribute('cx', gx.toFixed(2));
-      stone.setAttribute('cy', gy.toFixed(2));
-      stone.setAttribute('r', '9.6');
-      stone.setAttribute('fill', 'url(#vca-gem-grad)');
-      svg.appendChild(stone);
-
-      // Specular diamond glint inside gemstone
-      const glint = document.createElementNS(ns, 'circle');
-      glint.setAttribute('cx', (gx - 3.0).toFixed(2));
-      glint.setAttribute('cy', (gy - 3.0).toFixed(2));
-      glint.setAttribute('r', '2.5');
-      glint.setAttribute('fill', 'rgba(255,255,255,0.85)');
-      svg.appendChild(glint);
-    }
-
-    // 4 subtle micro-pavé diamond accents at N/S/E/W clover crests
-    for (let k = 0; k < 4; k++) {
-      const a = k * (Math.PI / 2);
-      const dx = 200 + Math.cos(a) * 165;
-      const dy = 200 + Math.sin(a) * 165;
-      const diamond = document.createElementNS(ns, 'polygon');
-      diamond.setAttribute(
-        'points',
-        `${dx},${dy - 6.5} ${dx + 4.8},${dy} ${dx},${dy + 6.5} ${dx - 4.8},${dy}`,
-      );
-      diamond.setAttribute('fill', 'url(#vca-diamond-grad)');
-      diamond.setAttribute('stroke', '#fff7dc');
-      diamond.setAttribute('stroke-width', '0.9');
-      svg.appendChild(diamond);
-    }
+    return vcaLoading;
   }
 
   /* ── Initialize Stage 3 Aurora Violet Sky + Upgraded Helical / Golden-Core Tree ── */
@@ -229,7 +101,7 @@
         },
         onExpandedChange(value) {
           expanded = value;
-          $('expand-button').querySelector('span').textContent = value ? '凝聚成树' : '展开金核';
+          $('expand-button').querySelector('span').textContent = value ? '凝聚成树' : '展开星核';
           $('expand-button').setAttribute('aria-pressed', String(value));
         },
         onError() {
@@ -597,23 +469,33 @@
     });
   });
 
-  // Van Cleef Vintage Gemstone Locket: click anywhere on the edge/backdrop outside the pendant to close immediately!
-  $('vca-backdrop-hit').addEventListener('click', (e) => {
-    if (e.target === $('vca-backdrop-hit')) $('photo-dialog').close();
+  // Van Cleef 3D PBR High-Jewelry Locket: click anywhere outside the 3D pendant to exit cleanly!
+  let vcaDownPos = null;
+  $('vca-webgl-canvas').addEventListener('pointerdown', (e) => {
+    vcaDownPos = { x: e.clientX, y: e.clientY };
   });
-  $('vca-pendant-stage').addEventListener('click', (e) => e.stopPropagation());
+  $('vca-webgl-canvas').addEventListener('pointerup', (e) => {
+    if (!vcaDownPos) return;
+    const dist = Math.hypot(e.clientX - vcaDownPos.x, e.clientY - vcaDownPos.y);
+    vcaDownPos = null;
+    if (dist < 7 && (!vcaShowcase || !vcaShowcase.hitPendant(e.clientX, e.clientY))) {
+      $('photo-dialog').close();
+    }
+  });
+  $('photo-dialog').addEventListener('close', () => {
+    vcaShowcase?.close();
+  });
 
-  function showPhoto(index) {
+  async function showPhoto(index) {
     if (!config.photos.length) return;
     photoIndex = (index + config.photos.length) % config.photos.length;
     const p = config.photos[photoIndex];
-    $('large-photo').src = p.src;
-    $('large-photo').alt = p.caption || '宝石相框中的回忆';
-    renderVcaBezelSVG(photoIndex);
     const multi = config.photos.length > 1;
     $('previous-photo').hidden = !multi;
     $('next-photo').hidden = !multi;
     openDialog($('photo-dialog'));
+    const showcase = await ensureVcaShowcase();
+    showcase?.openWithPhoto(p.src, photoIndex);
   }
   $('previous-photo').addEventListener('click', (e) => { e.stopPropagation(); showPhoto(photoIndex - 1); });
   $('next-photo').addEventListener('click', (e) => { e.stopPropagation(); showPhoto(photoIndex + 1); });

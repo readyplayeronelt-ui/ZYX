@@ -140,9 +140,9 @@
     <!-- STAGE 3: Pure Aurora Violet Snowfall Christmas Tree (Zero clutter text, Zero gift boxes) -->
     <section id="gallery-view" class="view" aria-hidden="true" inert aria-label="极光紫飘雪圣诞树">
       <div class="aurora-dock">
-        <button id="expand-button" class="aurora-pill gold" aria-pressed="false">
+        <button id="expand-button" class="aurora-pill ethereal" aria-pressed="false">
           <svg aria-hidden="true"><use href="#i-star"/></svg>
-          <span>展开金核</span>
+          <span>展开星核</span>
         </button>
         <button id="add-photos" class="aurora-pill">
           <svg aria-hidden="true"><use href="#i-photo"/></svg>
@@ -198,33 +198,10 @@
     </div>
   </dialog>
 
-  <!-- Van Cleef & Arpels Vintage Gemstone Locket Necklace Photo Viewer (Click Edge to Exit, Zero Bottom Text) -->
+  <!-- Van Cleef & Arpels 3D PBR High-Jewelry Locket Necklace Viewer (Click Edge to Exit, Zero Bottom Text) -->
   <dialog id="photo-dialog" class="vca-locket-dialog" aria-label="梵克雅宝古着宝石相框项链">
     <div id="vca-backdrop-hit" class="vca-backdrop-hit">
-      <svg class="vca-chain-svg" viewBox="0 0 320 220" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="vca-chain-gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fff5d4"/>
-            <stop offset="45%" stop-color="#e2b85d"/>
-            <stop offset="80%" stop-color="#a87928"/>
-            <stop offset="100%" stop-color="#f7dc94"/>
-          </linearGradient>
-        </defs>
-        <path d="M 68 0 Q 124 128 160 214 Q 196 128 252 0" fill="none" stroke="url(#vca-chain-gold)" stroke-width="2.4" stroke-dasharray="6 3"/>
-        <path d="M 74 0 Q 127 126 160 214 Q 193 126 246 0" fill="none" stroke="rgba(255,244,206,0.5)" stroke-width="1"/>
-        <!-- Sculpted Vintage Gold Bail Clasp -->
-        <ellipse cx="160" cy="206" rx="9" ry="13" fill="url(#vca-chain-gold)" stroke="#fff6d6" stroke-width="1.4"/>
-        <circle cx="160" cy="204" r="3.4" fill="#fffbe8"/>
-      </svg>
-
-      <div id="vca-pendant-stage" class="vca-pendant-stage">
-        <div class="vca-photo-window">
-          <img id="large-photo" alt="">
-          <div class="vca-crystal-glint"></div>
-        </div>
-        <svg id="vca-bezel-svg" class="vca-bezel-svg" viewBox="0 0 400 400" aria-hidden="true"></svg>
-      </div>
-
+      <canvas id="vca-webgl-canvas" class="vca-webgl-canvas"></canvas>
       <button type="button" id="previous-photo" class="vca-nav-btn prev" aria-label="上一张"><svg><use href="#i-chev-l"/></svg></button>
       <button type="button" id="next-photo" class="vca-nav-btn next" aria-label="下一张"><svg><use href="#i-chev-r"/></svg></button>
     </div>

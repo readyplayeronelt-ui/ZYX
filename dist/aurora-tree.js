@@ -1,11 +1,11 @@
 /**
- * Upgraded 3D Frost-Silver / Glacial-Sapphire / Champagne-Gold Christmas Tree:
- *  - Helical contour-tracing comet ribbon entrance that sweeps upward and crystallizes the tree
- *  - Sculpted tiered snow-frosted pine silhouette matching reference photos 1, 2 & 3
- *  - Expanded mode: Radiant central Warm Yellow-Gold Light Core pulling surrounding 3D spherical
- *    light particles inward along continuous gravitational spiral trajectories (true 3D sphere!)
- *  - Hanging ornaments crafted as miniature Van Cleef & Arpels vintage Alhambra jeweled lockets
- *  - Real 3D falling snow motes drifting through the tree volume
+ * Upgraded 3D Frost-Silver / Glacial-Sapphire / Champagne-Gold Christmas Tree (V2):
+ *  - Lush Volumetric 3D Silk Star-Trail Ribbons + 9,500-Particle Flowing Galaxy Stardust River
+ *    (replaces 1px WebGL lines with wide, soft-feathered, flowing bokeh star-trails!)
+ *  - Swirling Stardust Base Halo feeding into the sweeping double-helix ribbons
+ *  - Eye-soothing Ethereal Ghost-Blue (淡淡幽蓝月光冰魄) Central Gravity Core in Expanded Mode
+ *    (zero harsh white/yellow glare; translucent nebula orb pulling 3D stardust gently inward)
+ *  - Hanging miniature Van Cleef & Arpels vintage Alhambra jeweled locket pendants
  */
 import * as THREE from './card/vendor/three.module.min.js';
 
@@ -28,17 +28,17 @@ function createAlhambraMedallionTexture(img, gemIndex = 0) {
   c.width = c.height = size;
   const ctx = c.getContext('2d');
   const cx = size / 2;
-  const cy = size / 2 + 16;
+  const cy = size / 2 + 18;
 
-  // Helper: trace an Alhambra scalloped quatrefoil (four-leaf clover) path
+  const quatR = (a, base) =>
+    base * (0.76 + 0.24 * Math.pow(Math.abs(Math.cos(2 * a)), 0.58) + 0.045 * Math.cos(4 * a));
+
   function traceAlhambra(r) {
     ctx.beginPath();
-    const lobes = 4;
-    const steps = 160;
+    const steps = 180;
     for (let i = 0; i <= steps; i++) {
       const a = (i / steps) * Math.PI * 2;
-      // Classic rounded Alhambra quatrefoil contour
-      const rad = r * (0.82 + 0.18 * Math.pow(Math.abs(Math.cos(2 * a)), 0.72) + 0.08 * Math.cos(4 * a));
+      const rad = quatR(a, r);
       const x = cx + Math.cos(a) * rad;
       const y = cy + Math.sin(a) * rad;
       if (i === 0) ctx.moveTo(x, y);
@@ -47,125 +47,234 @@ function createAlhambraMedallionTexture(img, gemIndex = 0) {
     ctx.closePath();
   }
 
-  // Fine antique gold chain & bail clasp at top
+  // 1. Interlocking 18K Forçat oval chain links & diamond-set bail at top
   ctx.save();
-  const chainGrad = ctx.createLinearGradient(cx - 20, 0, cx + 20, 90);
-  chainGrad.addColorStop(0, '#fff2c2');
-  chainGrad.addColorStop(0.5, '#d4a648');
-  chainGrad.addColorStop(1, '#8c6420');
-  ctx.strokeStyle = chainGrad;
-  ctx.lineWidth = 4;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5;
+      const lx = cx + side * (7 + t * 38);
+      const ly = 72 - t * 68;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(side * 0.48);
+      ctx.strokeStyle = i % 2 === 0 ? '#fbe09c' : '#b88428';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 4.2, 7.8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  // Diamond-set sculpted gold bail
+  const bailG = ctx.createLinearGradient(cx - 10, 56, cx + 10, 88);
+  bailG.addColorStop(0, '#3e2708');
+  bailG.addColorStop(0.32, '#fff5cf');
+  bailG.addColorStop(0.62, '#d19d3c');
+  bailG.addColorStop(1, '#4a2e08');
+  ctx.fillStyle = bailG;
   ctx.beginPath();
-  ctx.moveTo(cx - 42, 0);
-  ctx.quadraticCurveTo(cx - 10, 46, cx, 78);
-  ctx.quadraticCurveTo(cx + 10, 46, cx + 42, 0);
-  ctx.stroke();
-
-  // Ornate gold bail ring
-  ctx.fillStyle = chainGrad;
-  ctx.beginPath();
-  ctx.ellipse(cx, 76, 12, 18, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, 72, 10, 17, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#fff5d1';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.restore();
-
-  // Outer antique brushed gold bevel backing
-  ctx.save();
-  ctx.shadowColor = 'rgba(255, 214, 118, 0.55)';
-  ctx.shadowBlur = 22;
-  traceAlhambra(214);
-  const goldGrad = ctx.createLinearGradient(cx - 200, cy - 200, cx + 200, cy + 200);
-  goldGrad.addColorStop(0, '#fff4cf');
-  goldGrad.addColorStop(0.28, '#e8bf68');
-  goldGrad.addColorStop(0.55, '#b68630');
-  goldGrad.addColorStop(0.8, '#f0cc7a');
-  goldGrad.addColorStop(1, '#8a5f1a');
-  ctx.fillStyle = goldGrad;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(cx, 71, 3.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  // Signature Van Cleef Perlée gold bead rim around the quatrefoil
-  const beadCount = 44;
+  // 2. High-contrast Place Vendôme 18K gold bezel chassis (dark studio reflections + blazing champagne bands)
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = 16;
+  traceAlhambra(202);
+  const metalG = ctx.createLinearGradient(cx - 190, cy - 190, cx + 190, cy + 190);
+  metalG.addColorStop(0.0, '#4d320b');
+  metalG.addColorStop(0.18, '#fbe29d');
+  metalG.addColorStop(0.34, '#fffdf0');
+  metalG.addColorStop(0.50, '#9e6e1e');
+  metalG.addColorStop(0.72, '#f4cd74');
+  metalG.addColorStop(0.88, '#fff5cc');
+  metalG.addColorStop(1.0, '#3d2607');
+  ctx.fillStyle = metalG;
+  ctx.fill();
+  ctx.restore();
+
+  // 3. Mirror-Polished 3D Perlée Gold Beads (52 spheres with dark studio reflection crescents & specular pinpoints!)
+  const beadCount = 52;
   for (let i = 0; i < beadCount; i++) {
     const a = (i / beadCount) * Math.PI * 2;
-    const r = 205 * (0.82 + 0.18 * Math.pow(Math.abs(Math.cos(2 * a)), 0.72) + 0.08 * Math.cos(4 * a));
+    const r = quatR(a, 204);
     const bx = cx + Math.cos(a) * r;
     const by = cy + Math.sin(a) * r;
-    const bg = ctx.createRadialGradient(bx - 3, by - 3, 1, bx, by, 10);
-    bg.addColorStop(0, '#fffbe6');
-    bg.addColorStop(0.45, '#e8bf66');
-    bg.addColorStop(1, '#7c5516');
+
+    // Studio reflection sphere shading: dark obsidian rim -> rich 18K gold -> crisp white-gold studio highlight
+    const bg = ctx.createRadialGradient(bx - 3.2, by - 3.4, 0.8, bx, by, 9.6);
+    bg.addColorStop(0.0, '#ffffff');
+    bg.addColorStop(0.22, '#fff1bd');
+    bg.addColorStop(0.52, '#d8a23d');
+    bg.addColorStop(0.80, '#462c08');
+    bg.addColorStop(1.0, '#9c6e21');
     ctx.fillStyle = bg;
     ctx.beginPath();
     ctx.arc(bx, by, 9.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Recessed inner antique gold frame
-  traceAlhambra(186);
-  ctx.fillStyle = '#382714';
+  // 4. Natural VCA Hard-Stone Inlay Collar (Mother-of-Pearl / Lapis Lazuli / Malachite / Carnelian)
+  const stoneStyles = [
+    ['#f7f5f2', '#e5ecee', '#f5e7ec'], // Iridescent White Mother-of-Pearl
+    ['#183582', '#0d1e54', '#2a52be'], // Lapis Lazuli
+    ['#125e42', '#083323', '#238c64'], // Banded Malachite
+    ['#9e1f18', '#590c08', '#cf3829'], // Holiday Carnelian
+  ];
+  const [s1, s2, s3] = stoneStyles[gemIndex % 4];
+  ctx.save();
+  traceAlhambra(188);
+  const stoneG = ctx.createLinearGradient(cx - 180, cy - 160, cx + 180, cy + 160);
+  stoneG.addColorStop(0, s1);
+  stoneG.addColorStop(0.35, s3);
+  stoneG.addColorStop(0.68, s2);
+  stoneG.addColorStop(1, s1);
+  ctx.fillStyle = stoneG;
   ctx.fill();
 
-  // Clipped photo inside the Alhambra crystal window (cover-fit cleanly)
+  // Subtle Guilloché sunburst rays engraved across the inner gold bevel
+  ctx.clip();
+  for (let i = 0; i < 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 246, 210, 0.22)' : 'rgba(30, 18, 4, 0.16)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * 195, cy + Math.sin(a) * 195);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 5. Clipped Photo Plate + Domed Sapphire Watch-Crystal Glint
   ctx.save();
-  traceAlhambra(178);
+  traceAlhambra(164);
   ctx.clip();
   const iw = img.naturalWidth || img.width || 1;
   const ih = img.naturalHeight || img.height || 1;
-  const box = 370;
+  const box = 385;
   const scale = Math.max(box / iw, box / ih);
   const dw = iw * scale;
   const dh = ih * scale;
   ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
 
-  // Subtle domed crystal sheen highlight
-  const glass = ctx.createLinearGradient(cx - 160, cy - 170, cx + 110, cy + 120);
-  glass.addColorStop(0, 'rgba(255, 252, 238, 0.24)');
-  glass.addColorStop(0.35, 'rgba(255, 255, 255, 0.04)');
-  glass.addColorStop(0.7, 'rgba(255, 240, 210, 0)');
-  glass.addColorStop(1, 'rgba(30, 18, 8, 0.18)');
+  const glass = ctx.createLinearGradient(cx - 150, cy - 160, cx + 120, cy + 130);
+  glass.addColorStop(0, 'rgba(255, 253, 245, 0.30)');
+  glass.addColorStop(0.26, 'rgba(255, 255, 255, 0.06)');
+  glass.addColorStop(0.55, 'rgba(255, 255, 255, 0)');
+  glass.addColorStop(1, 'rgba(12, 8, 22, 0.24)');
   ctx.fillStyle = glass;
-  ctx.fillRect(cx - 210, cy - 210, 420, 420);
+  ctx.fillRect(cx - 200, cy - 200, 400, 400);
   ctx.restore();
 
-  // Inner fine gold bezel ring
-  traceAlhambra(178);
-  ctx.strokeStyle = '#f8df9c';
-  ctx.lineWidth = 4;
+  // Crisp stepped 18K gold inner fillet & 4 rounded VCA clover prongs
+  traceAlhambra(164);
+  ctx.strokeStyle = '#4a2f08';
+  ctx.lineWidth = 5.5;
+  ctx.stroke();
+  traceAlhambra(164);
+  ctx.strokeStyle = '#fff1be';
+  ctx.lineWidth = 2.4;
   ctx.stroke();
 
-  // Four cardinal vintage gemstones (emerald / sapphire / amethyst / ruby) at clover cusps
-  const gemPalettes = [
-    ['#b8ffdd', '#1fa66b', '#09422a'], // Emerald
-    ['#c6e6ff', '#2c78e4', '#0d2666'], // Sapphire
-    ['#f3d1ff', '#9c4ce8', '#3c136b'], // Amethyst
-    ['#ffd4e2', '#d43d6e', '#590d28'], // Ruby
-  ];
-  const [gHi, gMid, gLo] = gemPalettes[gemIndex % gemPalettes.length];
+  // 4 Brilliant-cut diamonds at inward Alhambra cusps with crisp star glints
   for (let k = 0; k < 4; k++) {
     const a = k * (Math.PI / 2) + Math.PI / 4;
-    const gr = 172;
-    const gx = cx + Math.cos(a) * gr;
-    const gy = cy + Math.sin(a) * gr;
+    const cr = quatR(a, 176);
+    const gx = cx + Math.cos(a) * cr;
+    const gy = cy + Math.sin(a) * cr;
     ctx.beginPath();
-    ctx.arc(gx, gy, 13.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#e7be66';
+    ctx.arc(gx, gy, 10.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#4e320a';
     ctx.fill();
-    const gg = ctx.createRadialGradient(gx - 3, gy - 3, 1, gx, gy, 10);
-    gg.addColorStop(0, gHi);
-    gg.addColorStop(0.45, gMid);
-    gg.addColorStop(1, gLo);
     ctx.beginPath();
-    ctx.arc(gx, gy, 10, 0, Math.PI * 2);
-    ctx.fillStyle = gg;
+    ctx.arc(gx, gy, 8.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#f8d784';
+    ctx.fill();
+    const dg = ctx.createRadialGradient(gx - 2, gy - 2, 0.5, gx, gy, 6.8);
+    dg.addColorStop(0, '#ffffff');
+    dg.addColorStop(0.55, '#dff2ff');
+    dg.addColorStop(1, '#6c8bb0');
+    ctx.beginPath();
+    ctx.arc(gx, gy, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = dg;
     ctx.fill();
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+/**
+ * Build a wide, smooth, 3D Volumetric Silk Ribbon Strip Geometry wrapping around the tree cone.
+ * Uses dual crossed/tilted ribbon normal offsets so it looks wide & plush from every viewing angle
+ * (never collapses to a 1px thin line!).
+ */
+function buildVolumetricHelixRibbonGeo({
+  turns = 4.4,
+  phase = 0,
+  segments = 360,
+  baseRadius = 26.8,
+  height = 66,
+  bottom = -33,
+  widthBase = 3.2,
+  widthTop = 0.95,
+  tilt = 0.42,
+}) {
+  const positions = new Float32Array((segments + 1) * 2 * 3);
+  const uvs = new Float32Array((segments + 1) * 2 * 2);
+  const indices = [];
+
+  for (let i = 0; i <= segments; i++) {
+    const u = i / segments;
+    const h = u;
+    const theta = h * Math.PI * 2 * turns + phase;
+    const r = baseRadius * Math.pow(1 - h * 0.97, 0.86) + 0.45;
+    const cx = Math.cos(theta) * r;
+    const cy = bottom + h * height;
+    const cz = Math.sin(theta) * r;
+
+    // Outward radial + vertical normal blend so the silk band is lushly visible from front & side
+    const halfW = 0.5 * (widthBase * (1 - u) + widthTop * u);
+    const nx = Math.cos(theta) * Math.sin(tilt);
+    const ny = Math.cos(tilt);
+    const nz = Math.sin(theta) * Math.sin(tilt);
+
+    const v0 = i * 2;
+    const v1 = v0 + 1;
+
+    positions[v0 * 3] = cx - nx * halfW;
+    positions[v0 * 3 + 1] = cy - ny * halfW;
+    positions[v0 * 3 + 2] = cz - nz * halfW;
+
+    positions[v1 * 3] = cx + nx * halfW;
+    positions[v1 * 3 + 1] = cy + ny * halfW;
+    positions[v1 * 3 + 2] = cz + nz * halfW;
+
+    uvs[v0 * 2] = u;
+    uvs[v0 * 2 + 1] = 0;
+    uvs[v1 * 2] = u;
+    uvs[v1 * 2 + 1] = 1;
+
+    if (i < segments) {
+      const a = i * 2;
+      const b = a + 1;
+      const c = a + 2;
+      const d = a + 3;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
 }
 
 export function createAuroraTreeScene(container, options = {}) {
@@ -211,18 +320,18 @@ export function createAuroraTreeScene(container, options = {}) {
 
   const layout = new THREE.Group();
   const treeGroup = new THREE.Group();
+  const ribbonGroup = new THREE.Group();
   const coreGroup = new THREE.Group();
   const photoGroup = new THREE.Group();
   const snowGroup = new THREE.Group();
-  layout.add(treeGroup, coreGroup, photoGroup, snowGroup);
+  layout.add(treeGroup, ribbonGroup, coreGroup, photoGroup, snowGroup);
   scene.add(layout);
 
-  // Soft cosmic lighting for 3D crystal baubles & golden core rings
-  scene.add(new THREE.HemisphereLight(0xdce8ff, 0x261447, 1.8));
-  const goldPoint = new THREE.PointLight(0xffd26a, 0, 150, 1.2);
-  coreGroup.add(goldPoint);
+  scene.add(new THREE.HemisphereLight(0xdce8ff, 0x221542, 1.6));
+  // Soft ethereal ghost-blue point light at the heart of the expanded nebula
+  const etherealLight = new THREE.PointLight(0x74b8ff, 0, 140, 1.4);
+  coreGroup.add(etherealLight);
 
-  // Deterministic PRNG
   let seed = 20261225;
   const random = () => {
     seed ^= seed << 13;
@@ -230,31 +339,34 @@ export function createAuroraTreeScene(container, options = {}) {
     seed ^= seed << 5;
     return (seed >>> 0) / 4294967296;
   };
+  // Box-Muller Gaussian sample for soft volumetric star-trail band cross-sections
+  const gauss = () => {
+    const u1 = Math.max(1e-5, random());
+    const u2 = random();
+    return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+  };
 
-  /* ── 1. Sculpted Frosted-Silver, Glacial-Blue & Champagne-Gold Tree Particles ── */
   const isNarrow = () => (container.clientWidth || window.innerWidth) < 700;
-  const count = isNarrow() ? 26000 : 38000;
+  const height = 66;
+  const bottom = -33;
+  const maxRadius = 25.5;
+  const HELIX_TURNS = 4.4; // Grander, wider, more graceful spiral pitch!
 
+  /* ── 1. Sculpted Frosted-Silver, Glacial-Blue & Champagne-Gold Tree Foliage ── */
+  const count = isNarrow() ? 24000 : 34000;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const seeds = new Float32Array(count);
-  // aOrbit: x = spherical radius (16..56), y = inclination (-pi/2..pi/2), z = initial azimuth, w = role (>0.42 => gravitational infall stream into golden core!)
   const orbits = new Float32Array(count * 4);
 
-  const height = 66;
-  const bottom = -33;
-  const maxRadius = 25.5;
-
-  // Color palette faithfully synthesized from user's 3 reference photos
-  const cFrostWhite = new THREE.Color('#f5faff');
-  const cSilverIce = new THREE.Color('#dbeeff');
-  const cGlacialBlue = new THREE.Color('#66c2ff');
-  const cSapphire = new THREE.Color('#3c95ff');
-  const cChampagne = new THREE.Color('#ffe49c');
-  const cWarmGold = new THREE.Color('#ffc94d');
-  const cAuroraTint = new THREE.Color('#d2a6ff');
-
+  const cFrostWhite = new THREE.Color('#f4faff');
+  const cSilverIce = new THREE.Color('#d6ebff');
+  const cGlacialBlue = new THREE.Color('#66c0ff');
+  const cSapphire = new THREE.Color('#3b92f8');
+  const cChampagne = new THREE.Color('#ffe5a3');
+  const cWarmGold = new THREE.Color('#ffcb57');
+  const cAuroraTint = new THREE.Color('#cfa4ff');
   const tmpCol = new THREE.Color();
 
   for (let i = 0; i < count; i++) {
@@ -264,74 +376,66 @@ export function createAuroraTreeScene(container, options = {}) {
     let theta = 0;
     let ptSize = 1.0;
 
-    if (part < 0.10) {
-      // Photo 1 signature: Luminous icy crystalline blue-silver inner trunk spine
+    if (part < 0.11) {
+      // Photo 1: Luminous icy crystalline blue-silver inner trunk spine
       h = Math.pow(random(), 0.92);
       theta = random() * Math.PI * 2;
-      r = (0.7 + random() * 2.4) * (1 - h * 0.65);
+      r = (0.7 + random() * 2.5) * (1 - h * 0.65);
       tmpCol.copy(cGlacialBlue).lerp(cFrostWhite, random() * 0.55);
       ptSize = 1.1 + random() * 1.9;
-    } else if (part < 0.24) {
-      // Photo 2 signature: Cascading champagne-gold & silver fairy light garlands wrapping the tree
-      const strand = i % 4;
-      h = random();
-      theta = h * Math.PI * 2 * 6.2 + (strand * Math.PI) / 2 + (random() - 0.5) * 0.09;
-      const baseR = maxRadius * Math.pow(1 - h, 0.88);
-      // Graceful scalloped catenary sag between boughs
-      const sag = Math.sin(theta * 3.0) * 0.7;
-      r = baseR * 1.02 + (random() - 0.5) * 0.65;
-      h = Math.max(0.01, Math.min(0.99, h - Math.abs(sag) * 0.012));
-      if (strand % 2 === 0) {
-        tmpCol.copy(cChampagne).lerp(cWarmGold, random() * 0.55);
-        ptSize = random() < 0.18 ? 3.2 + random() * 2.2 : 1.1 + random() * 1.6;
-      } else {
-        tmpCol.copy(cFrostWhite).lerp(cSilverIce, random() * 0.5);
-        ptSize = 0.9 + random() * 1.5;
-      }
-    } else if (part < 0.78) {
-      // Photos 1, 2 & 3 signature: Lush tiered snow-frosted pine boughs with organic scalloped tips
+    } else if (part < 0.74) {
+      // Photos 1, 2 & 3: Lush 13-tier snow-frosted pine boughs with organic drooping tips
       const tiers = 13;
       const tier = Math.floor(Math.pow(random(), 0.78) * tiers);
       const local = random();
       const boughCount = 6 + Math.floor((tiers - tier) * 0.55);
       const boughIdx = Math.floor(random() * boughCount);
       const boughBaseAngle = (boughIdx / boughCount) * Math.PI * 2 + tier * 0.73;
-      const spreadAngle = (random() - 0.5) * (0.42 + local * 0.36);
+      const spreadAngle = (random() - 0.5) * (0.44 + local * 0.38);
       theta = boughBaseAngle + spreadAngle;
 
       const tierH = (tier + 0.15) / tiers;
-      // Droop gracefully outward at branch tips like heavy snow-flocked pine boughs
       const droop = Math.pow(local, 1.55) * (0.068 * (1 - tierH * 0.45));
       h = Math.max(0.0, Math.min(0.995, tierH + (1 - local) * (0.85 / tiers) - droop));
 
       const envR = maxRadius * Math.pow(1 - tierH, 0.85);
       const scallop = 0.84 + 0.16 * Math.cos(spreadAngle * 4.0);
-      r = envR * (0.18 + 0.86 * Math.pow(local, 0.68)) * scallop + (random() - 0.5) * 0.8;
+      r = envR * (0.16 + 0.86 * Math.pow(local, 0.68)) * scallop + (random() - 0.5) * 0.85;
 
-      // Outer tips are frost-white (Photo 1 & 2); mid-interior glows glacial sapphire blue (Photo 3); occasional warm fairy bulb
-      const tipMix = Math.pow(local, 1.25);
+      const tipMix = Math.pow(local, 1.22);
       const bulbRoll = random();
-      if (bulbRoll < 0.045) {
-        tmpCol.copy(cWarmGold).lerp(cFrostWhite, random() * 0.4);
-        ptSize = 2.8 + random() * 2.6;
-      } else if (tipMix > 0.68) {
-        tmpCol.copy(cSilverIce).lerp(cFrostWhite, (tipMix - 0.68) / 0.32);
-        ptSize = 0.72 + random() * 1.65;
+      if (bulbRoll < 0.05) {
+        tmpCol.copy(cChampagne).lerp(cWarmGold, random() * 0.45);
+        ptSize = 2.6 + random() * 2.4;
+      } else if (tipMix > 0.66) {
+        tmpCol.copy(cSilverIce).lerp(cFrostWhite, (tipMix - 0.66) / 0.34);
+        ptSize = 0.75 + random() * 1.65;
       } else {
         tmpCol.copy(cSapphire).lerp(cGlacialBlue, random() * 0.75).lerp(cSilverIce, tipMix * 0.45);
-        ptSize = 0.65 + random() * 1.55;
+        ptSize = 0.68 + random() * 1.55;
       }
     } else {
-      // Shimmering frosty aura, fine snow-flocked filler & rare aurora-violet stardust accents
-      h = Math.pow(random(), 0.88);
-      theta = random() * Math.PI * 2;
-      r = maxRadius * Math.pow(1 - h, 0.86) * (0.35 + 0.72 * Math.sqrt(random()));
-      const roll = random();
-      if (roll < 0.14) tmpCol.copy(cAuroraTint);
-      else if (roll < 0.32) tmpCol.copy(cChampagne);
-      else if (roll < 0.66) tmpCol.copy(cFrostWhite);
-      else tmpCol.copy(cGlacialBlue);
-      ptSize = random() < 0.04 ? 3.5 + random() * 2.8 : 0.55 + random() * 1.4;
+      // Shimmering snow-flocked volume + swirling stardust base disc (part > 0.92 forms the dreamy galaxy base skirt!)
+      if (part > 0.91) {
+        // Swirling galaxy stardust base halo at foot of tree
+        h = random() * 0.035;
+        const arm = i % 3;
+        const radNorm = Math.pow(random(), 0.58);
+        r = 8.0 + radNorm * 27.0;
+        theta = radNorm * 3.6 + (arm * Math.PI * 2) / 3 + gauss() * 0.28;
+        tmpCol.copy(random() < 0.38 ? cChampagne : random() < 0.72 ? cGlacialBlue : cAuroraTint);
+        ptSize = 0.85 + random() * 2.1;
+      } else {
+        h = Math.pow(random(), 0.88);
+        theta = random() * Math.PI * 2;
+        r = maxRadius * Math.pow(1 - h, 0.86) * (0.32 + 0.72 * Math.sqrt(random()));
+        const roll = random();
+        if (roll < 0.16) tmpCol.copy(cAuroraTint);
+        else if (roll < 0.36) tmpCol.copy(cChampagne);
+        else if (roll < 0.68) tmpCol.copy(cFrostWhite);
+        else tmpCol.copy(cGlacialBlue);
+        ptSize = random() < 0.045 ? 3.4 + random() * 2.6 : 0.6 + random() * 1.45;
+      }
     }
 
     positions[i * 3] = Math.cos(theta) * r;
@@ -345,20 +449,19 @@ export function createAuroraTreeScene(container, options = {}) {
     sizes[i] = ptSize;
     seeds[i] = random();
 
-    // True 3D spherical orbit parameters for Expanded Golden Core Gravity Vortex!
-    // Uniformly distributed on a 3D sphere (not flattened in Z!)
+    // True 3D spherical orbit parameters for Expanded Ethereal Ghost-Blue Gravity Core!
     const u = random() * 2 - 1;
-    const incl = Math.asin(u); // -pi/2 .. +pi/2
+    const incl = Math.asin(u);
     const az = random() * Math.PI * 2;
-    const sphereR = 14.0 + Math.pow(random(), 0.62) * 44.0; // full 3D sphere radius 14..58
-    const role = random(); // >= 0.42 => continuously sucked into central yellow-gold core!
+    const sphereR = 14.5 + Math.pow(random(), 0.62) * 44.0;
+    const role = random();
     orbits[i * 4] = sphereR;
     orbits[i * 4 + 1] = incl;
     orbits[i * 4 + 2] = az;
     orbits[i * 4 + 3] = role;
   }
 
-  const treeUniforms = {
+  const sharedUniforms = {
     uTime: { value: 0 },
     uFormation: { value: 0 },
     uExpanded: { value: 0 },
@@ -376,7 +479,7 @@ export function createAuroraTreeScene(container, options = {}) {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    uniforms: treeUniforms,
+    uniforms: sharedUniforms,
     vertexShader: `
       attribute vec3 aColor;
       attribute float aSize;
@@ -392,20 +495,17 @@ export function createAuroraTreeScene(container, options = {}) {
       varying float vAlpha;
 
       void main() {
-        // Height normalized 0..1 from bottom (-33) to top (+33)
         float h = clamp((position.y + 33.0) / 66.0, 0.0, 1.0);
 
-        // ── 1. Helical Contour-Tracing Entrance (光粒子沿曲线盘旋着圣诞树轮廓生成) ──
-        // Wave travels smoothly bottom -> top as uFormation goes 0 -> 1
+        // Helical Contour-Tracing Entrance matching the 4.4-turn volumetric star-trail ribbons
         float waveHead = clamp(uFormation * 1.18, 0.0, 1.18);
-        float appear = clamp((waveHead - h * 0.88 - aSeed * 0.05) / 0.24, 0.0, 1.0);
+        float appear = clamp((waveHead - h * 0.88 - aSeed * 0.05) / 0.25, 0.0, 1.0);
         float ease = 1.0 - pow(1.0 - appear, 3.0);
 
-        // Before locking into the bough, each particle spirals along the conical contour curve!
-        float leadH = clamp(h - (1.0 - ease) * 0.28, 0.0, 1.0);
-        float contourR = 25.5 * pow(max(0.0, 1.0 - leadH), 0.87) + 1.4 * (1.0 - ease);
-        float ribbonIndex = floor(aSeed * 3.0);
-        float spiralTheta = leadH * 38.9557 + ribbonIndex * 2.09439 + (1.0 - ease) * 4.5 + uTime * 0.35;
+        float leadH = clamp(h - (1.0 - ease) * 0.26, 0.0, 1.0);
+        float contourR = 26.2 * pow(max(0.0, 1.0 - leadH), 0.86) + (aSeed - 0.5) * 3.2 * (1.0 - ease);
+        float ribbonIndex = floor(aSeed * 2.0);
+        float spiralTheta = leadH * 27.646 + ribbonIndex * 3.14159 + (1.0 - ease) * 3.6 + uTime * 0.3;
         vec3 helixPos = vec3(
           cos(spiralTheta) * contourR,
           -33.0 + leadH * 66.0,
@@ -413,75 +513,69 @@ export function createAuroraTreeScene(container, options = {}) {
         );
 
         vec3 treePos = position;
-        // Subtle living pine breeze shimmer
         treePos.x += sin(uTime * 0.75 + aSeed * 42.0) * 0.14;
         treePos.z += cos(uTime * 0.65 + aSeed * 37.0) * 0.14;
         vec3 gathered = mix(helixPos, treePos, ease);
 
-        // ── 2. Expanded Mode: True 3D Spherical Golden Gravity Core Vortex ──
+        // Expanded Mode: True 3D Spherical Vortex pulled gently into Ethereal Ghost-Blue Core!
         float r0 = aOrbit.x;
         float incl = aOrbit.y;
         float az0 = aOrbit.z;
         float role = aOrbit.w;
 
         vec3 vortexPos;
-        float coreWarmth = 0.0;
+        float corePull = 0.0;
         float vortexFade = 1.0;
 
         if (role >= 0.42) {
-          // Gravitational suction stream: spirals continuously INWARD toward central yellow-gold core!
-          float speed = 0.085 + fract(aSeed * 13.7) * 0.11;
+          float speed = 0.075 + fract(aSeed * 13.7) * 0.095;
           float cycle = fract(aSeed + uTime * speed);
-          // Smooth infall from outer 3D sphere r0 down to core radius 3.8
-          float pullCurve = pow(cycle, 1.45);
-          float curR = mix(r0 * 1.08, 3.4, pullCurve);
-          // Angular acceleration as particle gets sucked closer to the golden core
-          float spin = az0 + uTime * (0.28 + 0.65 * pullCurve) + pullCurve * 7.4;
-          // Gentle inclination tightening into a lush 3D swirling vortex (still deeply 3D!)
-          float curIncl = incl * (1.0 - pullCurve * 0.48) + sin(spin * 0.5 + aSeed * 6.28) * 0.12;
+          float pullCurve = pow(cycle, 1.42);
+          float curR = mix(r0 * 1.08, 4.6, pullCurve);
+          float spin = az0 + uTime * (0.24 + 0.55 * pullCurve) + pullCurve * 6.8;
+          float curIncl = incl * (1.0 - pullCurve * 0.44) + sin(spin * 0.5 + aSeed * 6.28) * 0.12;
           float cosI = cos(curIncl);
           vortexPos = vec3(
             curR * cosI * cos(spin),
             curR * sin(curIncl),
             curR * cosI * sin(spin)
           );
-          coreWarmth = smoothstep(0.42, 0.96, pullCurve);
-          // Soft fade in at outer edge & melt smoothly into golden core at center
-          vortexFade = smoothstep(0.0, 0.12, cycle) * (1.0 - smoothstep(0.90, 1.0, cycle));
+          corePull = smoothstep(0.38, 0.95, pullCurve);
+          // Smoothly dissolve before stacking in the very center so center NEVER clips to harsh white!
+          vortexFade = smoothstep(0.0, 0.14, cycle) * (1.0 - smoothstep(0.76, 0.98, cycle));
         } else {
-          // Outer 3D spherical cosmic halo slowly orbiting and leaning toward the golden core
-          float orbitSpin = az0 + uTime * (0.12 + 0.18 * aSeed) * (aSeed > 0.5 ? 1.0 : -1.0);
-          float breathe = 1.0 + 0.06 * sin(uTime * 1.1 + aSeed * 18.0);
+          float orbitSpin = az0 + uTime * (0.11 + 0.16 * aSeed) * (aSeed > 0.5 ? 1.0 : -1.0);
+          float breathe = 1.0 + 0.06 * sin(uTime * 1.0 + aSeed * 18.0);
           float curR = r0 * breathe;
-          float curIncl = incl + 0.08 * sin(uTime * 0.45 + aSeed * 12.0);
+          float curIncl = incl + 0.08 * sin(uTime * 0.42 + aSeed * 12.0);
           float cosI = cos(curIncl);
           vortexPos = vec3(
             curR * cosI * cos(orbitSpin),
             curR * sin(curIncl),
             curR * cosI * sin(orbitSpin)
           );
-          coreWarmth = 0.12 + 0.18 * smoothstep(42.0, 16.0, curR);
+          corePull = 0.10 + 0.18 * smoothstep(40.0, 16.0, curR);
         }
 
-        // Smooth morph between gathered frosted tree and 3D golden-core vortex
         float expEase = smoothstep(0.0, 1.0, uExpanded);
         vec3 finalPos = mix(gathered, vortexPos, expEase);
 
         vec4 mv = modelViewMatrix * vec4(finalPos, 1.0);
         gl_Position = projectionMatrix * mv;
 
-        float twinkle = 0.62 + 0.38 * sin(uTime * (1.6 + aSeed * 3.2) + aSeed * 57.0);
-        float entranceSpark = 1.0 + (1.0 - ease) * 0.85 * step(0.01, appear);
-        float sizeBoost = mix(entranceSpark, 1.15 + coreWarmth * 0.45, expEase);
-        gl_PointSize = clamp(aSize * 0.85 * sizeBoost * uPixelRatio * (138.0 / max(10.0, -mv.z)) * (0.85 + twinkle * 0.25), 0.9, 13.5);
+        float twinkle = 0.62 + 0.38 * sin(uTime * (1.5 + aSeed * 3.0) + aSeed * 57.0);
+        float entranceSpark = 1.0 + (1.0 - ease) * 0.75 * step(0.01, appear);
+        float sizeBoost = mix(entranceSpark, 1.08 + corePull * 0.25, expEase);
+        gl_PointSize = clamp(aSize * 0.85 * sizeBoost * uPixelRatio * (138.0 / max(10.0, -mv.z)) * (0.85 + twinkle * 0.24), 0.9, 13.0);
 
-        // Warm golden tint as particles get pulled toward the central yellow-gold core (or on entrance comet)
-        vec3 goldTone = vec3(1.0, 0.86, 0.42);
-        vec3 entranceCol = mix(aColor, vec3(0.96, 0.88, 1.0), (1.0 - ease) * 0.45);
-        vColor = mix(entranceCol, mix(aColor, goldTone, coreWarmth * 0.88), expEase);
+        // Soft Ethereal Ghost-Blue tint as particles converge toward the center core (serene, zero glare!)
+        vec3 ghostBlue = vec3(0.56, 0.80, 0.98);
+        vec3 entranceCol = mix(aColor, vec3(0.88, 0.92, 1.0), (1.0 - ease) * 0.42);
+        vColor = mix(entranceCol, mix(aColor, ghostBlue, corePull * 0.82), expEase);
 
         float birthAlpha = smoothstep(0.0, 0.14, appear);
-        vAlpha = mix(birthAlpha, vortexFade, expEase) * twinkle;
+        // Slightly gentler overall alpha in expanded mode so overlapping particles stay silky & translucent
+        vAlpha = mix(birthAlpha, vortexFade * 0.82, expEase) * twinkle;
       }
     `,
     fragmentShader: `
@@ -491,9 +585,9 @@ export function createAuroraTreeScene(container, options = {}) {
         vec2 p = (gl_PointCoord - 0.5) * 2.0;
         float d = dot(p, p);
         if (d > 1.0) discard;
-        float halo = exp(-3.5 * d) * 0.62;
-        float core = exp(-18.0 * d) * 0.95;
-        gl_FragColor = vec4(vColor * 1.12, min(1.0, (halo + core) * vAlpha));
+        float halo = exp(-3.5 * d) * 0.58;
+        float core = exp(-18.0 * d) * 0.90;
+        gl_FragColor = vec4(vColor * 1.08, min(1.0, (halo + core) * vAlpha));
       }
     `,
   });
@@ -502,20 +596,256 @@ export function createAuroraTreeScene(container, options = {}) {
   treePoints.frustumCulled = false;
   treeGroup.add(treePoints);
 
-  /* ── 2. Helical Entrance Comet Ribbons (盘旋上升的光带轨迹) ── */
-  const ribbonCount = 3;
-  const ribbonSegments = 460;
-  const entranceRibbons = [];
-  const cometHeads = [];
+  /* ── 2. Upgraded Star-Trail System: Wide Volumetric 3D Silk Ribbons + Flowing Galaxy Stardust River ── */
+  const ribbonUniforms = {
+    uTime: sharedUniforms.uTime,
+    uFormation: sharedUniforms.uFormation,
+    uExpanded: sharedUniforms.uExpanded,
+  };
 
-  const warmGlowTex = makeCanvasTexture((ctx, s) => {
+  // 2A. Volumetric 3D Silk Ribbon Strips (wide Gaussian-feathered glowing bands, NEVER 1px lines!)
+  const silkRibbonConfigs = [
+    { phase: 0, widthBase: 3.4, widthTop: 1.05, tilt: 0.42, c1: '#86d2ff', c2: '#ffe59e' },
+    { phase: Math.PI, widthBase: 3.0, widthTop: 0.92, tilt: 0.42, c1: '#d9adff', c2: '#94dbff' },
+    // Cross-tilted companion strips so volumetric thickness stays full from any elevation angle
+    { phase: 0, widthBase: 2.6, widthTop: 0.82, tilt: 1.25, c1: '#86d2ff', c2: '#ffe59e' },
+    { phase: Math.PI, widthBase: 2.3, widthTop: 0.74, tilt: 1.25, c1: '#d9adff', c2: '#94dbff' },
+  ];
+
+  const silkRibbonMeshes = [];
+  for (const cfg of silkRibbonConfigs) {
+    const rGeo = buildVolumetricHelixRibbonGeo({
+      turns: HELIX_TURNS,
+      phase: cfg.phase,
+      segments: 340,
+      baseRadius: maxRadius + 1.25,
+      height,
+      bottom,
+      widthBase: cfg.widthBase,
+      widthTop: cfg.widthTop,
+      tilt: cfg.tilt,
+    });
+    const rMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: ribbonUniforms.uTime,
+        uFormation: ribbonUniforms.uFormation,
+        uExpanded: ribbonUniforms.uExpanded,
+        uColA: { value: new THREE.Color(cfg.c1) },
+        uColB: { value: new THREE.Color(cfg.c2) },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uFormation;
+        uniform float uExpanded;
+        uniform vec3 uColA;
+        uniform vec3 uColB;
+        varying vec2 vUv;
+
+        void main() {
+          // Entrance sweep progress along ribbon length vUv.x (0 = bottom, 1 = top)
+          float head = clamp(uFormation * 1.08, 0.0, 1.08);
+          if (vUv.x > head) discard;
+
+          // Soft Gaussian volumetric cross-section across ribbon width (zero sharp edges!)
+          float distMid = abs(vUv.y - 0.5) * 2.0;
+          float softBand = exp(-3.4 * distMid * distMid);
+          float silkyCore = exp(-16.0 * distMid * distMid);
+
+          // Traveling meteor pulse & flowing shimmer moving continuously up the star-trail
+          float flowWave = 0.55 + 0.45 * sin(vUv.x * 26.0 - uTime * 3.4);
+          float flowSpark = pow(0.5 + 0.5 * sin(vUv.x * 52.0 - uTime * 5.2), 4.0);
+
+          // Bright leading comet wake during the 4.4s entrance
+          float cometDist = max(0.0, head - vUv.x);
+          float entranceComet = exp(-cometDist * 14.0) * (1.0 - smoothstep(0.86, 1.0, uFormation));
+
+          // Smooth taper at very bottom & top ends
+          float endFade = smoothstep(0.0, 0.05, vUv.x) * (1.0 - smoothstep(0.93, 1.0, vUv.x));
+          float keepTree = pow(1.0 - clamp(uExpanded, 0.0, 1.0), 2.0);
+
+          vec3 col = mix(uColA, uColB, 0.5 + 0.5 * sin(vUv.x * 11.0 - uTime * 1.4));
+          col += vec3(0.45, 0.52, 0.65) * entranceComet;
+
+          float alpha = (softBand * 0.16 * flowWave + silkyCore * (0.20 + 0.18 * flowSpark) + softBand * entranceComet * 0.62)
+                        * endFade * keepTree;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+    const rMesh = new THREE.Mesh(rGeo, rMat);
+    rMesh.frustumCulled = false;
+    ribbonGroup.add(rMesh);
+    silkRibbonMeshes.push({ mesh: rMesh, geo: rGeo, mat: rMat });
+  }
+
+  // 2B. Dedicated 9,500-Particle Flowing Star-Trail River (宽幅流动星轨粒子河 + 散景光斑)
+  // Flows continuously upward along the wide double-helix bands in GPU vertex shader!
+  const trailCount = isNarrow() ? 6500 : 9800;
+  const trailParams = new Float32Array(trailCount * 4); // x: baseU, y: radialGaussOffset, z: verticalGaussOffset, w: armIndex (0 or 1)
+  const trailColors = new Float32Array(trailCount * 3);
+  const trailSizes = new Float32Array(trailCount);
+  const trailSeeds = new Float32Array(trailCount);
+  const dummyTrailPos = new Float32Array(trailCount * 3);
+
+  for (let i = 0; i < trailCount; i++) {
+    const baseU = random();
+    const arm = i % 2;
+    // Wide plush Gaussian cross-section (sigma ~0.95 -> ~3.8 world-unit wide stardust river!)
+    const gR = Math.max(-2.6, Math.min(2.6, gauss() * 0.92));
+    const gY = Math.max(-2.8, Math.min(2.8, gauss() * 1.05));
+    trailParams[i * 4] = baseU;
+    trailParams[i * 4 + 1] = gR;
+    trailParams[i * 4 + 2] = gY;
+    trailParams[i * 4 + 3] = arm;
+
+    // Center of stream glows warm champagne/pearl-white; outer wings shimmer glacial-blue & orchid-violet!
+    const centerCloseness = Math.exp(-0.65 * (gR * gR + gY * gY));
+    const roll = random();
+    if (centerCloseness > 0.62 && roll < 0.58) {
+      tmpCol.copy(cFrostWhite).lerp(cChampagne, 0.55);
+    } else if (arm === 0) {
+      tmpCol.copy(cGlacialBlue).lerp(cChampagne, roll * 0.65);
+    } else {
+      tmpCol.copy(cAuroraTint).lerp(cSilverIce, roll * 0.7);
+    }
+    trailColors[i * 3] = tmpCol.r;
+    trailColors[i * 3 + 1] = tmpCol.g;
+    trailColors[i * 3 + 2] = tmpCol.b;
+
+    // Mix fine stardust with dreamy large bokeh light pearls along the ribbon!
+    const bokehRoll = random();
+    if (bokehRoll < 0.055) {
+      trailSizes[i] = 5.2 + random() * 4.2; // Dreamy soft bokeh orb
+    } else if (bokehRoll < 0.22) {
+      trailSizes[i] = 2.4 + random() * 2.0; // Medium star pearl
+    } else {
+      trailSizes[i] = 0.85 + random() * 1.55; // Dense flowing stardust
+    }
+    trailSeeds[i] = random();
+  }
+
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(dummyTrailPos, 3));
+  trailGeo.setAttribute('aTrail', new THREE.BufferAttribute(trailParams, 4));
+  trailGeo.setAttribute('aColor', new THREE.BufferAttribute(trailColors, 3));
+  trailGeo.setAttribute('aSize', new THREE.BufferAttribute(trailSizes, 1));
+  trailGeo.setAttribute('aSeed', new THREE.BufferAttribute(trailSeeds, 1));
+
+  const trailMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: sharedUniforms,
+    vertexShader: `
+      attribute vec4 aTrail;
+      attribute vec3 aColor;
+      attribute float aSize;
+      attribute float aSeed;
+
+      uniform float uTime;
+      uniform float uFormation;
+      uniform float uExpanded;
+      uniform float uPixelRatio;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vIsBokeh;
+
+      void main() {
+        // Continuous upward flowing motion along the spiral star-trail!
+        float flowSpeed = 0.032 + aSeed * 0.024;
+        float u = fract(aTrail.x + uTime * flowSpeed);
+        float arm = aTrail.w;
+
+        // Entrance sweep gate: particles only shine below the rising comet head
+        float head = clamp(uFormation * 1.08, 0.0, 1.08);
+        float visibleGate = smoothstep(u - 0.02, u + 0.03, head);
+
+        // Taper band width gracefully toward the tree apex
+        float taper = mix(1.18, 0.28, u);
+        float baseR = 26.75 * pow(max(0.0, 1.0 - u * 0.97), 0.86) + 0.45;
+        float r = max(0.2, baseR + aTrail.y * taper);
+        float theta = u * 27.646 + arm * 3.14159 + (aSeed - 0.5) * 0.16;
+        float y = -33.0 + u * 66.0 + aTrail.z * taper;
+
+        vec3 ribbonPos = vec3(cos(theta) * r, y, sin(theta) * r);
+
+        // When expanded, the star-trail river seamlessly morphs into 2 grand 3D celestial spiral arms feeding the Ghost-Blue Core!
+        float galPull = fract(aTrail.x + uTime * 0.065);
+        float galR = mix(54.0, 5.2, pow(galPull, 1.35));
+        float galSpin = galPull * 8.5 + arm * 3.14159 + uTime * 0.22;
+        float galTilt = sin(galSpin * 0.5) * 0.48 + aTrail.z * 0.12;
+        vec3 galaxyArmPos = vec3(
+          cos(galTilt) * cos(galSpin) * galR + aTrail.y * 1.8,
+          sin(galTilt) * galR + aTrail.z * 1.8,
+          cos(galTilt) * sin(galSpin) * galR
+        );
+
+        float expEase = smoothstep(0.0, 1.0, uExpanded);
+        vec3 p = mix(ribbonPos, galaxyArmPos, expEase);
+
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+
+        float twinkle = 0.65 + 0.35 * sin(uTime * (2.0 + aSeed * 3.5) + aSeed * 45.0);
+        float cometBoost = exp(-max(0.0, head - u) * 16.0) * (1.0 - smoothstep(0.86, 1.0, uFormation));
+        float endFade = smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.94, 1.0, u));
+        float galFade = smoothstep(0.0, 0.12, galPull) * (1.0 - smoothstep(0.78, 0.98, galPull));
+
+        vIsBokeh = step(4.8, aSize);
+        float sizeScale = 1.0 + cometBoost * 0.65;
+        gl_PointSize = clamp(aSize * sizeScale * uPixelRatio * (142.0 / max(10.0, -mv.z)), 1.0, 22.0);
+
+        vec3 ghostBlue = vec3(0.58, 0.82, 1.0);
+        vColor = mix(aColor + vec3(0.35) * cometBoost, mix(aColor, ghostBlue, galPull * 0.78), expEase);
+
+        float treeAlpha = visibleGate * endFade * (0.72 + cometBoost * 0.5);
+        // Bokeh orbs are softer & dreamier so they look like real optical out-of-focus fairy lights
+        float bokehSoft = mix(0.88, 0.42, vIsBokeh);
+        vAlpha = mix(treeAlpha, galFade * 0.72, expEase) * twinkle * bokehSoft;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vIsBokeh;
+      void main() {
+        vec2 p = (gl_PointCoord - 0.5) * 2.0;
+        float d = dot(p, p);
+        if (d > 1.0) discard;
+        // Soft dreamy bokeh disc for large pearls; crisp starlight core + halo for fine stardust
+        float bokehShape = exp(-2.4 * d) * (1.0 - smoothstep(0.75, 1.0, d));
+        float starShape = exp(-3.4 * d) * 0.55 + exp(-18.0 * d) * 0.92;
+        float shape = mix(starShape, bokehShape, vIsBokeh);
+        gl_FragColor = vec4(vColor, min(1.0, shape * vAlpha));
+      }
+    `,
+  });
+
+  const trailPoints = new THREE.Points(trailGeo, trailMat);
+  trailPoints.frustumCulled = false;
+  ribbonGroup.add(trailPoints);
+
+  // Soft glowing textures
+  const etherealBlueGlowTex = makeCanvasTexture((ctx, s) => {
     const c = s / 2;
     const g = ctx.createRadialGradient(c, c, 0, c, c, c);
-    g.addColorStop(0, 'rgba(255, 253, 232, 1)');
-    g.addColorStop(0.14, 'rgba(255, 224, 128, 0.92)');
-    g.addColorStop(0.36, 'rgba(255, 184, 58, 0.42)');
-    g.addColorStop(0.68, 'rgba(214, 128, 255, 0.10)');
-    g.addColorStop(1, 'rgba(120, 60, 220, 0)');
+    g.addColorStop(0, 'rgba(196, 232, 255, 0.88)');
+    g.addColorStop(0.22, 'rgba(116, 184, 255, 0.52)');
+    g.addColorStop(0.52, 'rgba(84, 126, 238, 0.18)');
+    g.addColorStop(0.80, 'rgba(114, 88, 224, 0.05)');
+    g.addColorStop(1, 'rgba(50, 40, 140, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
   }, 256);
@@ -523,90 +853,68 @@ export function createAuroraTreeScene(container, options = {}) {
   const iceGlowTex = makeCanvasTexture((ctx, s) => {
     const c = s / 2;
     const g = ctx.createRadialGradient(c, c, 0, c, c, c);
-    g.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    g.addColorStop(0.16, 'rgba(182, 234, 255, 0.85)');
-    g.addColorStop(0.42, 'rgba(92, 184, 255, 0.28)');
-    g.addColorStop(0.75, 'rgba(148, 96, 255, 0.08)');
+    g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    g.addColorStop(0.18, 'rgba(182, 234, 255, 0.78)');
+    g.addColorStop(0.45, 'rgba(92, 184, 255, 0.26)');
+    g.addColorStop(0.78, 'rgba(148, 96, 255, 0.07)');
     g.addColorStop(1, 'rgba(60, 40, 180, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
   }, 256);
 
-  const ribbonColors = ['#ffe294', '#a4dcff', '#e4b8ff'];
-  for (let k = 0; k < ribbonCount; k++) {
-    const pts = [];
-    for (let i = 0; i <= ribbonSegments; i++) {
-      const h = i / ribbonSegments;
-      const a = h * Math.PI * 2 * 6.2 + (k * Math.PI * 2) / ribbonCount;
-      const r = maxRadius * Math.pow(1 - h, 0.87) * 1.03;
-      pts.push(new THREE.Vector3(Math.cos(a) * r, bottom + h * height, Math.sin(a) * r));
-    }
-    const geo = new THREE.BufferGeometry().setFromPoints(pts);
-    const mat = new THREE.LineBasicMaterial({
-      color: ribbonColors[k],
-      transparent: true,
-      opacity: 0.45,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const line = new THREE.Line(geo, mat);
-    treeGroup.add(line);
-    entranceRibbons.push({ geo, mat, pts });
-
-    // Glowing comet head riding the tip of each spiral ribbon during entrance!
-    const headMat = new THREE.SpriteMaterial({
-      map: k === 0 ? warmGlowTex : iceGlowTex,
+  // 2C. Soft wide comet head blooms leading the 2 main volumetric ribbons during entrance
+  const cometHeads = [0, Math.PI].map((phase, k) => {
+    const mat = new THREE.SpriteMaterial({
+      map: k === 0 ? iceGlowTex : etherealBlueGlowTex,
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       opacity: 0,
     });
-    const head = new THREE.Sprite(headMat);
-    head.scale.set(9, 9, 1);
-    treeGroup.add(head);
-    cometHeads.push({ sprite: head, mat: headMat });
-  }
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(13, 13, 1);
+    ribbonGroup.add(sprite);
+    return { sprite, mat, phase };
+  });
 
   /* ── 3. Warm Champagne-Gold 5-Pointed Star Crown (Photo 2 & Photo 3) ── */
   const goldStarTex = makeCanvasTexture((ctx, size) => {
     const c = size / 2;
     const halo = ctx.createRadialGradient(c, c, 0, c, c, c);
     halo.addColorStop(0, 'rgba(255, 254, 240, 1)');
-    halo.addColorStop(0.10, 'rgba(255, 232, 146, 0.92)');
-    halo.addColorStop(0.28, 'rgba(255, 198, 76, 0.42)');
-    halo.addColorStop(0.58, 'rgba(220, 150, 255, 0.08)');
+    halo.addColorStop(0.10, 'rgba(255, 232, 146, 0.90)');
+    halo.addColorStop(0.28, 'rgba(255, 198, 76, 0.38)');
+    halo.addColorStop(0.58, 'rgba(180, 160, 255, 0.08)');
     halo.addColorStop(1, 'rgba(255, 180, 60, 0)');
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, size, size);
 
-    // Radiant starlight spikes
     ctx.save();
     ctx.translate(c, c);
     for (let i = 0; i < 10; i++) {
       ctx.save();
       ctx.rotate((i * Math.PI) / 5);
-      const len = i % 2 === 0 ? c * 0.92 : c * 0.52;
+      const len = i % 2 === 0 ? c * 0.90 : c * 0.50;
       const lg = ctx.createLinearGradient(0, 0, 0, -len);
-      lg.addColorStop(0, 'rgba(255, 252, 224, 0.96)');
-      lg.addColorStop(0.35, 'rgba(255, 214, 108, 0.48)');
+      lg.addColorStop(0, 'rgba(255, 252, 224, 0.92)');
+      lg.addColorStop(0.35, 'rgba(255, 214, 108, 0.44)');
       lg.addColorStop(1, 'rgba(255, 200, 80, 0)');
       ctx.fillStyle = lg;
       ctx.beginPath();
-      ctx.moveTo(-4, 0);
+      ctx.moveTo(-3.8, 0);
       ctx.lineTo(0, -len);
-      ctx.lineTo(4, 0);
+      ctx.lineTo(3.8, 0);
       ctx.fill();
       ctx.restore();
     }
 
-    // Crisp luminous golden 5-pointed star body
     ctx.fillStyle = '#fff9df';
     ctx.shadowColor = '#ffd25a';
-    ctx.shadowBlur = 24;
+    ctx.shadowBlur = 22;
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
       const a = (i * Math.PI) / 5 - Math.PI / 2;
-      const rad = i % 2 === 0 ? 58 : 24;
+      const rad = i % 2 === 0 ? 56 : 23;
       const x = Math.cos(a) * rad;
       const y = Math.sin(a) * rad;
       if (i === 0) ctx.moveTo(x, y);
@@ -630,29 +938,29 @@ export function createAuroraTreeScene(container, options = {}) {
   topStar.scale.set(24, 24, 1);
   treeGroup.add(topStar);
 
-  // Soft snowy base shimmer ring
   const baseGlowMat = new THREE.SpriteMaterial({
-    map: iceGlowTex,
+    map: etherealBlueGlowTex,
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    opacity: 0.24,
+    opacity: 0.28,
   });
   const baseGlow = new THREE.Sprite(baseGlowMat);
   baseGlow.position.set(0, bottom - 1, 0);
-  baseGlow.scale.set(58, 11, 1);
+  baseGlow.scale.set(66, 14, 1);
   treeGroup.add(baseGlow);
 
-  /* ── 4. Central Radiant Yellow-Gold Gravity Core (展开时中心的黄色光核心) ── */
+  /* ── 4. Eye-Soothing Ethereal Ghost-Blue (淡淡幽蓝 · 月光冰魄) Central Gravity Core ── */
   const coreShaderUniforms = {
     uTime: { value: 0 },
     uIntensity: { value: 0 },
   };
-  const coreSphereGeo = new THREE.SphereGeometry(5.2, 48, 48);
+  const coreSphereGeo = new THREE.SphereGeometry(5.0, 48, 48);
+  // Uses NormalBlending + translucent bioluminescent Fresnel mist so it NEVER clips to glaring white!
   const coreSphereMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     uniforms: coreShaderUniforms,
     vertexShader: `
       varying vec3 vNormal;
@@ -673,14 +981,21 @@ export function createAuroraTreeScene(container, options = {}) {
       varying vec3 vViewDir;
       varying vec3 vPos;
       void main() {
-        float ndv = max(0.0, dot(normalize(vNormal), normalize(vViewDir)));
-        float wave = 0.5 + 0.5 * sin(vPos.x * 1.4 + uTime * 2.6) * cos(vPos.y * 1.4 - uTime * 2.1);
-        vec3 innerCol = vec3(1.0, 0.98, 0.84);
-        vec3 midCol = vec3(1.0, 0.80, 0.26);
-        vec3 rimCol = vec3(1.0, 0.58, 0.14);
-        vec3 col = mix(rimCol, mix(midCol, innerCol, pow(ndv, 1.6)), ndv);
-        col += vec3(0.14, 0.10, 0.02) * wave;
-        float alpha = (0.35 + 0.65 * pow(ndv, 0.75)) * uIntensity;
+        float ndv = clamp(dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);
+        // Slow dreamy bioluminescent ripple inside the ghost-blue pearl
+        float ripple = 0.5 + 0.5 * sin(vPos.x * 1.05 - uTime * 1.5) * cos(vPos.y * 1.15 + uTime * 1.2) * cos(vPos.z * 0.9 - uTime * 1.1);
+
+        // Soft moonlight ice-cyan heart -> serene ghost-blue body -> deep periwinkle-indigo mist edge
+        vec3 heartCol = vec3(0.72, 0.90, 1.00);   // Soft moonlight ice-blue (never harsh 1.0 white!)
+        vec3 midCol   = vec3(0.34, 0.64, 0.95);   // Ethereal ghost cerulean
+        vec3 rimCol   = vec3(0.32, 0.38, 0.84);   // Soft twilight periwinkle
+
+        vec3 col = mix(rimCol, mix(midCol, heartCol, pow(ndv, 1.85)), pow(ndv, 0.85));
+        col += vec3(0.05, 0.11, 0.18) * ripple;
+
+        // Soft feathered sphere edge so it floats like a translucent spirit mist orb
+        float softEdge = smoothstep(0.0, 0.55, ndv);
+        float alpha = softEdge * (0.34 + 0.36 * pow(ndv, 1.2)) * uIntensity;
         gl_FragColor = vec4(col, alpha);
       }
     `,
@@ -688,9 +1003,9 @@ export function createAuroraTreeScene(container, options = {}) {
   const coreSphere = new THREE.Mesh(coreSphereGeo, coreSphereMat);
   coreGroup.add(coreSphere);
 
-  // Outer volumetric golden solar corona & rays
+  // Whisper-soft outer ghost-blue mist aura (gentle opacity 0.34 max — zero glare!)
   const coreCoronaMat = new THREE.SpriteMaterial({
-    map: warmGlowTex,
+    map: etherealBlueGlowTex,
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
@@ -701,40 +1016,28 @@ export function createAuroraTreeScene(container, options = {}) {
   coreCorona.scale.set(34, 34, 1);
   coreGroup.add(coreCorona);
 
-  const coreRaysMat = new THREE.SpriteMaterial({
-    map: goldStarTex,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    depthTest: false,
-    opacity: 0,
-  });
-  const coreRays = new THREE.Sprite(coreRaysMat);
-  coreRays.scale.set(42, 42, 1);
-  coreGroup.add(coreRays);
-
-  // Two delicate glowing accretion rings spinning around the golden gravity core
+  // Two delicate translucent ghost-blue & periwinkle orbital mist rings
   const ringMat1 = new THREE.MeshBasicMaterial({
-    color: 0xffd670,
+    color: 0x82c6ff,
     transparent: true,
     opacity: 0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(8.8, 0.12, 12, 96), ringMat1);
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(9.0, 0.10, 12, 96), ringMat1);
   ring1.rotation.set(Math.PI * 0.38, 0.2, 0);
   coreGroup.add(ring1);
 
   const ringMat2 = new THREE.MeshBasicMaterial({
-    color: 0xe3b8ff,
+    color: 0xa799ff,
     transparent: true,
     opacity: 0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(11.8, 0.085, 12, 96), ringMat2);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(12.4, 0.075, 12, 96), ringMat2);
   ring2.rotation.set(-Math.PI * 0.34, -0.35, 0.4);
   coreGroup.add(ring2);
 
@@ -814,17 +1117,16 @@ export function createAuroraTreeScene(container, options = {}) {
         mesh.userData.photo = photo;
         group.add(mesh);
 
-        // Subtle warm golden aura behind each locket
         const aura = new THREE.Sprite(
           new THREE.SpriteMaterial({
-            map: warmGlowTex,
+            map: etherealBlueGlowTex,
             transparent: true,
-            opacity: 0.34,
+            opacity: 0.28,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
           }),
         );
-        aura.scale.set(9.2, 9.2, 1);
+        aura.scale.set(9.0, 9.0, 1);
         aura.position.z = -0.1;
         group.add(aura);
 
@@ -853,6 +1155,7 @@ export function createAuroraTreeScene(container, options = {}) {
   let lastTime = 0;
   let rotationY = 0;
   let rotationX = 0.04;
+  let ribbonSpinOffset = 0;
   let velY = 0;
   let velX = 0;
 
@@ -941,7 +1244,6 @@ export function createAuroraTreeScene(container, options = {}) {
       velY = dx * 0.0048;
       velX = dy * 0.0022;
       rotationY += dx * 0.0085;
-      // Generous vertical pitch so user clearly sees the full 3D spherical golden core vortex!
       const pitchLimit = expanded ? 0.78 : 0.34;
       rotationX = THREE.MathUtils.clamp(rotationX + dy * 0.0042, -pitchLimit, pitchLimit);
     } else if (pointers.size === 2) {
@@ -1015,7 +1317,6 @@ export function createAuroraTreeScene(container, options = {}) {
         Math.sin(a) * r,
       ).applyEuler(treeGroup.rotation);
 
-      // In Expanded Golden Core Vortex mode, lockets orbit in a lush 3D spherical ring around the golden core!
       const orbitAngle = (index / Math.max(1, total)) * Math.PI * 2 + elapsed * 0.14;
       const elev = Math.sin(index * 1.9 + 0.4) * 0.55;
       const orbitR = 23 + (index % 3) * 6.5;
@@ -1049,7 +1350,6 @@ export function createAuroraTreeScene(container, options = {}) {
     if (paused || document.hidden) return;
     elapsed += dt;
 
-    // 4.4s Helical contour-tracing entrance
     if (formation < 1) {
       formation = Math.min(1, (now - formationStart) / 4400);
     }
@@ -1061,73 +1361,70 @@ export function createAuroraTreeScene(container, options = {}) {
     layout.scale.setScalar(curScale);
 
     if (!pointers.size) {
-      rotationY += (expanded ? 0.08 : 0.14) * dt + velY;
+      rotationY += (expanded ? 0.075 : 0.13) * dt + velY;
       velY *= Math.exp(-dt * 5.8);
       velX *= Math.exp(-dt * 5.8);
       rotationX = THREE.MathUtils.damp(rotationX, expanded ? 0.12 : 0.04, 2.2, dt);
     }
 
+    // Xiaohongshu electronic Christmas tree signature: star-trail galaxy ribbons slowly glide
+    // with a gentle differential rotation relative to the frosted tree boughs!
+    ribbonSpinOffset -= dt * 0.18 * (1 - expansion);
+
     treeGroup.rotation.set(rotationX, rotationY, 0);
+    ribbonGroup.rotation.set(rotationX, rotationY + ribbonSpinOffset, 0);
     coreGroup.rotation.set(rotationX, rotationY * 0.65, 0);
 
-    treeUniforms.uTime.value = elapsed;
-    treeUniforms.uFormation.value = formation;
-    treeUniforms.uExpanded.value = expansion;
+    sharedUniforms.uTime.value = elapsed;
+    sharedUniforms.uFormation.value = formation;
+    sharedUniforms.uExpanded.value = expansion;
 
-    // Entrance helical comet ribbons & comet heads sweep up from 0 -> 1 then soften into delicate garlands
-    const sweep = THREE.MathUtils.clamp(formation * 1.15, 0, 1);
-    const cometFade = 1 - THREE.MathUtils.smoothstep(formation, 0.84, 1.0);
-    const ribbonKeep = (1 - expansion) * (1 - expansion);
-    for (let k = 0; k < ribbonCount; k++) {
-      const rb = entranceRibbons[k];
-      const drawCount = Math.floor((ribbonSegments + 1) * sweep);
-      rb.geo.setDrawRange(0, drawCount);
-      rb.mat.opacity = (0.14 + 0.56 * cometFade) * ribbonKeep;
-
+    // Update leading entrance comet heads along the 2 plush volumetric star-trail ribbons
+    const headU = THREE.MathUtils.clamp(formation * 1.08, 0, 1);
+    const cometFade = (1 - THREE.MathUtils.smoothstep(formation, 0.85, 1.0)) * Math.pow(1 - expansion, 2);
+    for (let k = 0; k < cometHeads.length; k++) {
       const ch = cometHeads[k];
-      const idx = Math.min(ribbonSegments, Math.max(0, drawCount - 1));
-      ch.sprite.position.copy(rb.pts[idx]);
-      ch.mat.opacity = cometFade * 0.95 * ribbonKeep;
-      const hs = 8.5 + Math.sin(elapsed * 9 + k) * 1.4;
+      const theta = headU * Math.PI * 2 * HELIX_TURNS + ch.phase;
+      const r = (maxRadius + 1.25) * Math.pow(1 - headU * 0.97, 0.86) + 0.45;
+      ch.sprite.position.set(Math.cos(theta) * r, bottom + headU * height, Math.sin(theta) * r);
+      ch.mat.opacity = cometFade * 0.88;
+      const hs = 12.5 + Math.sin(elapsed * 8 + k) * 1.6;
       ch.sprite.scale.set(hs, hs, 1);
     }
 
-    // Golden 5-pointed star crown ignites dramatically when helical ribbons reach apex
-    const starBorn = THREE.MathUtils.smoothstep(formation, 0.72, 0.98);
-    const starFlare = 1 + Math.sin(starBorn * Math.PI) * 0.45 + Math.sin(elapsed * 1.8) * 0.05;
-    const starVis = starBorn * (1 - expansion * 0.92);
-    starMat.opacity = starVis;
-    topStar.scale.set(25 * starFlare * Math.max(0.01, starBorn), 25 * starFlare * Math.max(0.01, starBorn), 1);
-    baseGlowMat.opacity = 0.24 * Math.min(1, formation * 2.5) * ribbonKeep;
+    // Golden 5-pointed star crown at tree apex
+    const starBorn = THREE.MathUtils.smoothstep(formation, 0.74, 0.98);
+    const starFlare = 1 + Math.sin(starBorn * Math.PI) * 0.42 + Math.sin(elapsed * 1.8) * 0.045;
+    starMat.opacity = starBorn * (1 - expansion * 0.94);
+    topStar.scale.set(24 * starFlare * Math.max(0.01, starBorn), 24 * starFlare * Math.max(0.01, starBorn), 1);
+    baseGlowMat.opacity = 0.28 * Math.min(1, formation * 2.2) * Math.pow(1 - expansion, 2);
 
-    // ── Central Yellow-Gold Light Core (radiates & pulls particles inward when expanded!) ──
+    // ── Serene Ethereal Ghost-Blue Central Gravity Core (淡淡幽蓝色柔和星核，绝不刺眼!) ──
     const coreVis = THREE.MathUtils.smoothstep(expansion, 0.08, 0.92);
-    const corePulse = 1 + Math.sin(elapsed * 2.4) * 0.055 + Math.sin(elapsed * 5.3) * 0.02;
+    const corePulse = 1 + Math.sin(elapsed * 1.8) * 0.04;
     coreGroup.visible = coreVis > 0.01;
     if (coreGroup.visible) {
       coreShaderUniforms.uTime.value = elapsed;
       coreShaderUniforms.uIntensity.value = coreVis;
       coreSphere.scale.setScalar(coreVis * corePulse);
-      coreCoronaMat.opacity = coreVis * (0.82 + 0.12 * Math.sin(elapsed * 2.1));
-      coreCorona.scale.setScalar(34 * coreVis * corePulse);
-      coreRaysMat.opacity = coreVis * (0.58 + 0.14 * Math.sin(elapsed * 1.7 + 1.0));
-      coreRays.scale.setScalar(46 * coreVis * (1 + 0.04 * Math.cos(elapsed * 2.0)));
-      coreRays.material.rotation = elapsed * 0.12;
-      ringMat1.opacity = coreVis * 0.48;
-      ringMat2.opacity = coreVis * 0.34;
-      ring1.rotation.z = elapsed * 0.45;
-      ring2.rotation.z = -elapsed * 0.32;
-      goldPoint.intensity = coreVis * 4.5;
+      // Gentle, eye-soothing mist halo (0.36 opacity max — zero blown-out white center!)
+      coreCoronaMat.opacity = coreVis * (0.34 + 0.05 * Math.sin(elapsed * 1.6));
+      coreCorona.scale.setScalar(32 * coreVis * corePulse);
+      ringMat1.opacity = coreVis * 0.25;
+      ringMat2.opacity = coreVis * 0.18;
+      ring1.rotation.z = elapsed * 0.36;
+      ring2.rotation.z = -elapsed * 0.26;
+      etherealLight.intensity = coreVis * 2.2;
     }
 
-    // 3D WebGL falling snow drifting through tree depth
+    // 3D WebGL falling snow
     const sp = snowGeo.getAttribute('position');
     for (let i = 0; i < snowCount; i++) {
       let sx = sp.getX(i) + (snowVel[i * 3] + Math.sin(elapsed * 0.7 + snowVel[i * 3 + 2]) * 1.4) * dt;
       let sy = sp.getY(i) + snowVel[i * 3 + 1] * dt;
       if (sy < -55) {
         sy = 55;
-        sx = (Math.sin(i * 12.9898 + elapsed) * 43758.5453 % 1) * 140 - 70;
+        sx = ((Math.sin(i * 12.9898 + elapsed) * 43758.5453) % 1) * 140 - 70;
       }
       sp.setXY(i, sx, sy);
     }
@@ -1166,7 +1463,7 @@ export function createAuroraTreeScene(container, options = {}) {
       formation: Number(formation.toFixed(3)),
       expansion: Number(expansion.toFixed(3)),
       photoCount: photos.length,
-      particleCount: count,
+      particleCount: count + trailCount,
       webgl: true,
     }),
     destroy() {
@@ -1177,6 +1474,12 @@ export function createAuroraTreeScene(container, options = {}) {
       window.removeEventListener('resize', resize);
       listeners.forEach(([ev, fn, opts]) => canvas.removeEventListener(ev, fn, opts));
       photos.forEach(disposePhoto);
+      silkRibbonMeshes.forEach((r) => {
+        r.geo.dispose();
+        r.mat.dispose();
+      });
+      trailGeo.dispose();
+      trailMat.dispose();
       treeGeo.dispose();
       treeMat.dispose();
       coreSphereGeo.dispose();

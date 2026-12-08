@@ -78,16 +78,17 @@ body[data-stage="gallery"] .topbar .brand:hover {
   background: rgba(46, 26, 86, 0.82);
   border-color: rgba(248, 216, 138, 0.68);
 }
-.aurora-pill.gold {
-  background: linear-gradient(135deg, rgba(226, 178, 72, 0.90), rgba(164, 114, 34, 0.92));
-  border-color: rgba(255, 228, 156, 0.72);
-  color: #1b1106;
-  font-weight: 600;
-  box-shadow: 0 6px 20px rgba(255, 200, 82, 0.28);
+.aurora-pill.ethereal {
+  background: linear-gradient(135deg, rgba(84, 152, 238, 0.46), rgba(96, 84, 214, 0.50));
+  border-color: rgba(164, 214, 255, 0.56);
+  color: #f2f8ff;
+  font-weight: 500;
+  box-shadow: 0 6px 20px rgba(88, 156, 255, 0.22), inset 0 1px 0 rgba(220, 242, 255, 0.28);
 }
-.aurora-pill.gold:hover {
-  background: linear-gradient(135deg, rgba(244, 198, 92, 0.96), rgba(182, 130, 42, 0.96));
-  box-shadow: 0 8px 26px rgba(255, 208, 94, 0.42);
+.aurora-pill.ethereal:hover {
+  background: linear-gradient(135deg, rgba(102, 172, 252, 0.62), rgba(114, 98, 232, 0.64));
+  border-color: rgba(196, 230, 255, 0.80);
+  box-shadow: 0 8px 24px rgba(102, 172, 255, 0.34);
 }
 .aurora-pill.icon-only {
   width: 36px;
@@ -107,7 +108,7 @@ body[data-stage="gallery"] .journey-footer {
   background: linear-gradient(180deg, transparent, rgba(7, 4, 18, 0.68));
 }
 
-/* ── Van Cleef & Arpels Vintage Gemstone Locket Necklace Modal (Click Edge to Close, Zero Bottom Text) ── */
+/* ── Van Cleef & Arpels 3D PBR High-Jewelry Locket Showcase (Click Edge to Close, Zero Bottom Text) ── */
 .vca-locket-dialog {
   width: 100vw;
   height: 100vh;
@@ -120,97 +121,26 @@ body[data-stage="gallery"] .journey-footer {
   overflow: hidden;
 }
 .vca-locket-dialog::backdrop {
-  background: radial-gradient(circle at 50% 48%, rgba(20, 10, 40, 0.68), rgba(4, 2, 12, 0.88) 72%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(28, 18, 52, 0.72) 0%, rgba(10, 6, 22, 0.88) 52%, rgba(3, 2, 10, 0.95) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .vca-backdrop-hit {
   position: relative;
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-/* Hanging antique 18K gold necklace chain from top edge */
-.vca-chain-svg {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(320px, 72vw);
-  height: calc(50vh - min(180px, 38vw));
-  min-height: 54px;
-  pointer-events: none;
-  filter: drop-shadow(0 4px 12px rgba(255, 212, 114, 0.35));
-}
-
-.vca-pendant-stage {
-  position: relative;
-  width: min(390px, 84vw);
-  height: min(390px, 84vw);
-  display: grid;
-  place-items: center;
-  cursor: default;
-  animation: vcaPendantIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 36px rgba(255, 206, 98, 0.22));
-}
-@keyframes vcaPendantIn {
-  from {
-    opacity: 0;
-    transform: translateY(-22px) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Sculpted SVG Vintage Van Cleef Perlée Alhambra Gold Bezel + Gemstones */
-.vca-bezel-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 3;
-}
-
-/* Clipped Crystal Photo Window inside the Quatrefoil Medallion */
-.vca-photo-window {
-  position: relative;
-  width: 73.5%;
-  height: 73.5%;
-  z-index: 2;
   overflow: hidden;
-  border-radius: 36% 36% 36% 36% / 36% 36% 36% 36%;
-  clip-path: url(#vca-clover-clip);
-  background: #140c1f;
-  box-shadow: inset 0 0 22px rgba(20, 10, 4, 0.65);
 }
-.vca-photo-window img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.12);
-  display: block;
-}
-/* Subtle domed watch-crystal reflection across the locket */
-.vca-crystal-glint {
+
+.vca-webgl-canvas {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    132deg,
-    rgba(255, 252, 236, 0.24) 0%,
-    rgba(255, 250, 230, 0.06) 28%,
-    rgba(255, 255, 255, 0) 56%,
-    rgba(28, 16, 6, 0.20) 100%
-  );
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
 }
 
 /* Whisper-quiet edge navigation arrows (only shown when >1 photo, zero text!) */
