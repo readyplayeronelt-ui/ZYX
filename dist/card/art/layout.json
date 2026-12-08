@@ -1,0 +1,145 @@
+{
+  "base": "./art/cover-base.webp",
+  "cover": "./art/cover.webp",
+  "size": [
+    940,
+    1316
+  ],
+  "items": [
+    {
+      "id": "cloud-left",
+      "src": "./art/elements/cloud-1.webp",
+      "box": [
+        62,
+        280,
+        232
+      ],
+      "lift": 0.01
+    },
+    {
+      "id": "cloud-right",
+      "src": "./art/elements/cloud-2.webp",
+      "box": [
+        648,
+        425,
+        226
+      ],
+      "lift": 0.01
+    },
+    {
+      "id": "star-right",
+      "src": "./art/elements/star-2.webp",
+      "box": [
+        775,
+        300,
+        92
+      ],
+      "lift": 0.012
+    },
+    {
+      "id": "star-left",
+      "src": "./art/elements/star-1.webp",
+      "box": [
+        92,
+        588,
+        66
+      ],
+      "lift": 0.012
+    },
+    {
+      "id": "moon",
+      "src": "./art/elements/moon.webp",
+      "box": [
+        70,
+        105,
+        210
+      ],
+      "lift": 0.016
+    },
+    {
+      "id": "bow-bell",
+      "src": "./art/elements/bow-bell.webp",
+      "box": [
+        640,
+        75,
+        210
+      ],
+      "lift": 0.018,
+      "bob": 0.0015
+    },
+    {
+      "id": "gift",
+      "src": "./art/elements/gift.webp",
+      "box": [
+        606,
+        652,
+        196
+      ],
+      "lift": 0.02
+    },
+    {
+      "id": "holly",
+      "src": "./art/elements/holly.webp",
+      "box": [
+        88,
+        684,
+        272
+      ],
+      "lift": 0.024
+    },
+    {
+      "id": "ribbon",
+      "src": "./art/elements/ribbon.webp",
+      "box": [
+        182,
+        774,
+        576
+      ],
+      "lift": 0.026
+    },
+    {
+      "id": "origami-crane",
+      "src": "./art/elements/origami-crane.webp",
+      "box": [
+        112,
+        958,
+        265
+      ],
+      "lift": 0.028,
+      "bob": 0.0022
+    },
+    {
+      "id": "origami-star",
+      "src": "./art/elements/origami-star.webp",
+      "box": [
+        370,
+        1110,
+        94
+      ],
+      "lift": 0.022,
+      "bob": 0.0012
+    },
+    {
+      "id": "girl-sticker",
+      "src": "./art/elements/girl-teddy-sticker.webp",
+      "box": [
+        478,
+        886,
+        336
+      ],
+      "lift": 0.036,
+      "bob": 0.001
+    }
+  ],
+  "motifs": [
+    {
+      "src": "./art/elements/origami-crane.webp",
+      "px": 460
+    },
+    {
+      "src": "./art/elements/origami-star.webp",
+      "px": 280
+    }
+  ],
+  "backLine": "Winter Origami Letter · Dec 2026"
+}

@@ -1,0 +1,113 @@
+{
+  "version": 4,
+  "clips": [
+    {
+      "key": "procession",
+      "file": "8a1b19043b9ff13ec432061a758edc55.mp4",
+      "name": "金穗齐鸣",
+      "end": 17.0,
+      "play": [
+        0.34,
+        16.88
+      ],
+      "shore": 0.831,
+      "fan": [
+        0.5,
+        0.99
+      ],
+      "sourceDimensions": [
+        1280,
+        720
+      ],
+      "sampleDimensions": [
+        880,
+        411
+      ],
+      "fps": 30.0,
+      "candidateFrames": 511,
+      "firstPTS": 0.0,
+      "lastTime": 17.0,
+      "observations": 911505,
+      "associations": 812952,
+      "tracks": 98553,
+      "tracksAtLeast3": 61541,
+      "longestTrackFrames": 354,
+      "peakStars": 2660,
+      "sourceSHA256": "6442b90eccf10d6d82d0759bb61f245e6f4bd22662bd7ee5c0796874d3aae0a9",
+      "motionSHA256": "ad89e4ac2d9ac99e852b46f392be052c32f9201d89388c93a160c900838154c0",
+      "fineSamples": 4494570
+    },
+    {
+      "key": "peacock",
+      "file": "283754a5028943dd217e1af55e71a504.mp4",
+      "name": "孔雀之舞",
+      "end": 14.0,
+      "play": [
+        0,
+        14.0
+      ],
+      "shore": 0.493,
+      "fan": [
+        0.5,
+        0.995
+      ],
+      "sourceDimensions": [
+        720,
+        1280
+      ],
+      "sampleDimensions": [
+        608,
+        533
+      ],
+      "fps": 30.0251,
+      "candidateFrames": 422,
+      "firstPTS": 0.0,
+      "lastTime": 14.0,
+      "observations": 953211,
+      "associations": 806580,
+      "tracks": 146631,
+      "tracksAtLeast3": 86074,
+      "longestTrackFrames": 107,
+      "peakStars": 2660,
+      "sourceSHA256": "036ca3757fc70bf2fdcc65fb9cf96e0dd74a5addbe6044da08089356b453f5ee",
+      "motionSHA256": "ed20f4e1f7a874e2cf751b41202d7c43491bd576d08b0202b1c5f47a5ec4f678",
+      "fineSamples": 4160017
+    },
+    {
+      "key": "rings",
+      "file": "e0e1572cba120439fed8f9f84121f8e6.mp4",
+      "name": "青星重轮",
+      "end": 13.0,
+      "play": [
+        0,
+        13.0
+      ],
+      "shore": 0.497,
+      "fan": [
+        0.5,
+        0.995
+      ],
+      "sourceDimensions": [
+        720,
+        1280
+      ],
+      "sampleDimensions": [
+        608,
+        537
+      ],
+      "fps": 30.02688,
+      "candidateFrames": 392,
+      "firstPTS": 0.0,
+      "lastTime": 13.0,
+      "observations": 706635,
+      "associations": 594033,
+      "tracks": 112602,
+      "tracksAtLeast3": 65183,
+      "longestTrackFrames": 115,
+      "peakStars": 2660,
+      "sourceSHA256": "6d338219a73e3f2bb4c1e0dc866497439ca8b9a54f0e9707fd6b2183085bbab6",
+      "motionSHA256": "4c5bb7ff934dbc57af2da12cc468a54acc8a022fc5f51ab03bf0057a90384573",
+      "fineSamples": 3060049
+    }
+  ]
+}

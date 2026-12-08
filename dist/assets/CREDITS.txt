@@ -1,0 +1,23 @@
+湖上花火大会 · 图形与动作来源
+
+录像由用户提供。前三章使用各自画面正向片段的逐帧轨迹、分枝、细丝和局部烟光。第四章用十种实拍动作素材和开源图形编排组成 36 秒终曲，共 38 次出场。四章均由浏览器用 WebGL 或 Canvas 绘制，共 79.54 秒。湖面取同一时刻天空作反射。第二幕配乐为用户的《Another Day of Sun》（La La Land Cast），沿整首歌曲的时间轴连续播放。每次绽放附有程序合成的轻微爆响和余噼声。
+
+Grand Fireworks JS v1.11.1 / Travis MacDonald / MIT
+https://github.com/travisjmac/grand-fireworks-js/tree/115bef2d07221018d1bb0332e95a4e65f116783c
+实际使用该项目的手动时间步进、花型生成、重力及余辉机制。
+
+Procedural Fireworks / Todd Gray / MIT
+https://github.com/toddegray/fireworks/tree/665712e65d932fcd1e3f98878cada7e7ec0f9a14
+将 movVolley 和 movMirror 的成排、成对编排改为按视频的事件时刻和分布范围触发。
+
+Fireworks Simulator / Troy；原模拟器作者 Caleb Miller / MIT
+https://github.com/troyxun/fireworks-simulator/tree/8f0068dbd872c03d8d059505beede89e0e5599ef
+以 createParticleArc 为基础，使用可复现的角度采样与测得的扇形包络，补绘孔雀羽端的微光。
+
+第三幕使用 Three.js r160。构造火花的前后层次时，参考了 Three.js 粒子树的透视与辉光表现。第二幕使用录像测得的亮度、表观宽度和烟层约束这些效果。
+https://github.com/licwits/Threejs-ChristmasTree
+
+引擎和 fflate 的许可全文位于 assets/licenses。fflate 解压回退来自 Three.js 随附的模块。
+
+
+蓝麦双冠的花芯、长蓝柳和岸边麦浪取自用户提供的图 175。拟合曲线保存在 src/twin-photo-strands.json。时间、景深、分束层次与紫藤余辉由网页编排。原版摄影动作与最新湖面录像的火丝在同一套实时渲染器中展开。详见 analysis/蓝麦双冠-提示词与实现.md。

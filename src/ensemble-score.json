@@ -1,0 +1,50 @@
+{
+  "key": "garden",
+  "name": "蓝麦双冠",
+  "play": [
+    0,
+    16.0
+  ],
+  "fps": 30,
+  "cues": [],
+  "stories": [
+    {
+      "id": "twins",
+      "name": "蓝麦双冠",
+      "start": 0,
+      "source": "lake",
+      "photo": "175",
+      "base": "wheat",
+      "banks": [
+        30,
+        83,
+        136,
+        192,
+        247,
+        302,
+        359
+      ],
+      "baseColor": "blue",
+      "middle": "pearl",
+      "midColor": "gold",
+      "forks": [
+        [
+          91,
+          217,
+          "willow",
+          "blue",
+          91
+        ],
+        [
+          301,
+          199,
+          "willow",
+          "blue",
+          97
+        ]
+      ],
+      "return": "wisteria"
+    }
+  ],
+  "assetKey": "garden-twins"
+}

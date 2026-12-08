@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "card": "card",
+  "entries": [
+    {
+      "key": "base|card|1.0|1.4",
+      "name": "base",
+      "normal": "base-normal.webp",
+      "surface": "base-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/cloud-1.webp|360",
+      "name": "layer-cloud-left",
+      "normal": "layer-cloud-left-normal.webp",
+      "surface": "layer-cloud-left-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/cloud-2.webp|360",
+      "name": "layer-cloud-right",
+      "normal": "layer-cloud-right-normal.webp",
+      "surface": "layer-cloud-right-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/star-2.webp|360",
+      "name": "layer-star-right",
+      "normal": "layer-star-right-normal.webp",
+      "surface": "layer-star-right-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/star-1.webp|360",
+      "name": "layer-star-left",
+      "normal": "layer-star-left-normal.webp",
+      "surface": "layer-star-left-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/moon.webp|360",
+      "name": "layer-moon",
+      "normal": "layer-moon-normal.webp",
+      "surface": "layer-moon-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/bow-bell.webp|360",
+      "name": "layer-bow-bell",
+      "normal": "layer-bow-bell-normal.webp",
+      "surface": "layer-bow-bell-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/gift.webp|360",
+      "name": "layer-gift",
+      "normal": "layer-gift-normal.webp",
+      "surface": "layer-gift-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/holly.webp|360",
+      "name": "layer-holly",
+      "normal": "layer-holly-normal.webp",
+      "surface": "layer-holly-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/ribbon.webp|360",
+      "name": "layer-ribbon",
+      "normal": "layer-ribbon-normal.webp",
+      "surface": "layer-ribbon-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/origami-crane.webp|360",
+      "name": "layer-origami-crane",
+      "normal": "layer-origami-crane-normal.webp",
+      "surface": "layer-origami-crane-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/origami-star.webp|360",
+      "name": "layer-origami-star",
+      "normal": "layer-origami-star-normal.webp",
+      "surface": "layer-origami-star-surface.webp"
+    },
+    {
+      "key": "layer|./art/elements/girl-teddy-sticker.webp|360",
+      "name": "layer-girl-sticker",
+      "normal": "layer-girl-sticker-normal.webp",
+      "surface": "layer-girl-sticker-surface.webp"
+    }
+  ]
+}

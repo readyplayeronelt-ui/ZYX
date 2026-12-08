@@ -1,0 +1,15 @@
+{
+  "revision": 3,
+  "retouchedFrames": {
+    "procession": 292,
+    "peacock": 403,
+    "rings": 352,
+    "finale": 984
+  },
+  "motionSHA256": {
+    "procession.hnb.gz": "9a9b6890ae1fd8a20167a3cd4641b09fc7240822278bdeddb01ddd32c4501d59",
+    "peacock.hnb.gz": "618f71b20b05a9a21358feaaae802f47c40bb32d97f4ce9f0dd01dd0b682e969",
+    "rings.hnb.gz": "2c3b050a9ec8c76f296004851a0cecae54e52005f47a695dd11d95ec7d1de025",
+    "finale.hnb.gz": "0cf20f0ded00f16d4e5ddd800309efe3aab0316948b3966ebeb65a77940af197"
+  }
+}

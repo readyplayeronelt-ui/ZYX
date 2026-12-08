@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f3eee5">
+  <meta name="description" content="一张立体棉纸折纸贺卡，抽出三份冬夜惊喜：圣诞拍立得、湖上花火大会、极地极夜圣诞树。">
+  <title>冬日折纸贺卡 · 湖上花火与极光树</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="hanabi.css">
+  <link rel="stylesheet" href="card-stage.css">
+</head>
+<body data-stage="seal">
+  <svg class="svg-defs" aria-hidden="true"><defs>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 8c3 2 3 6 0 8M20 5c5 4 5 10 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4zm10-10 4 4M4 16l4 4"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 6 3 12l6 6M3 12h12a6 6 0 0 1 6 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 0 2 20zM22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 1 22 20z"/></symbol>
+  </defs></svg>
+
+  <div id="world" aria-hidden="true">
+    <div class="night-gradient"></div>
+    <canvas id="sky-canvas"></canvas>
+    <canvas id="hanabi-screen"></canvas>
+    <div id="hanabi-engine"></div>
+    <div class="scene-vignette"></div>
+  </div>
+  <div id="tree-scene" aria-label="可拖动的极地极夜精灵蓝圣诞树"></div>
+
+  <header class="topbar">
+    <button id="home-button" class="brand" aria-label="返回 3D 折纸贺卡"><svg><use href="#i-star"/></svg><span>ORIGAMI LETTER</span></button>
+    <div class="tools">
+      <button id="music-button" class="icon-button" aria-label="添加或播放背景音乐" title="音乐"><svg><use href="#i-mute"/></svg></button>
+      <button id="fullscreen-button" class="icon-button" aria-label="全屏观看" title="全屏"><svg><use href="#i-full"/></svg></button>
+      <button id="edit-button" class="text-button"><svg><use href="#i-pencil"/></svg><span>写信</span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- STAGE 1: 3D Cotton-Paper Origami Greeting Card with 3 Pull-Out Cards -->
+    <section id="seal-view" class="view active" data-card-open="false" aria-label="3D 折纸立体贺卡">
+      <div class="origami-header">
+        <p class="eyebrow">3D COTTON PAPER · ORIGAMI EDITION</p>
+        <h1><i>To</i><span id="recipient-label">你</span></h1>
+        <p class="sub" id="origami-subtitle">拖拽可侧转欣赏棉纸烫金浮雕 · 轻触封面翻开折纸内页</p>
+      </div>
+
+      <div id="origami-stage" aria-label="3D 立体折纸贺卡交互画布">
+        <canvas id="origami-canvas"></canvas>
+        <div class="origami-fallback">
+          <img src="card/art/cover.webp" alt="冬日立体折纸贺卡封面">
+        </div>
+      </div>
+
+      <div class="origami-dock">
+        <div class="pullout-tray" id="pullout-tray" aria-label="从贺卡折纸信袋中抽出三份内容">
+          <button type="button" class="pullout-pill" data-pullout="card1">
+            <span class="pill-num">01</span>
+            <span class="pill-text">
+              <strong>圣诞贺卡 · 拍立得</strong>
+              <small>抽出温情圣诞卡与手写信</small>
+            </span>
+          </button>
+          <button type="button" class="pullout-pill" data-pullout="card2">
+            <span class="pill-num">02</span>
+            <span class="pill-text">
+              <strong>湖上花火大会</strong>
+              <small>点开共赴河畔烟火夜</small>
+            </span>
+          </button>
+          <button type="button" class="pullout-pill" data-pullout="card3">
+            <span class="pill-num">03</span>
+            <span class="pill-text">
+              <strong>极地极夜圣诞树</strong>
+              <small>点开进入极光星光照片树</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="origami-actions">
+          <button type="button" id="toggle-card-btn" class="card-dock-btn primary" aria-expanded="false">
+            <svg aria-hidden="true"><use href="#i-book"/></svg>
+            <span id="toggle-card-label">翻开折纸贺卡</span>
+          </button>
+          <button type="button" id="enable-music" class="card-dock-btn" aria-label="开启背景音乐" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#i-sound"/></svg>
+            <span>开启冬日旋律</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: Lake Fireworks Show + Lakeside Couple Silhouette & Subtle Dialogue -->
+    <section id="castle-view" class="view" aria-hidden="true" inert aria-label="湖上花火大会">
+      <div id="lakeside-couple-stage" class="lakeside-couple-stage">
+        <div class="riverbank-ground"></div>
+        <div id="bubble-boy" class="hanabi-bubble boy" aria-live="polite">好想有天晚上带你去看一场烟花</div>
+        <div id="bubble-girl" class="hanabi-bubble girl" aria-live="polite">我们现在不是正在看吗？</div>
+        <div id="couple-figure-wrap" class="couple-figure-wrap" title="轻触切换对白显示">
+          <img class="couple-figure" src="assets/couple-lakeside.webp" alt="坐在河畔野餐垫上欣赏湖上烟花的男孩与女孩卡通背影">
+        </div>
+      </div>
+
+      <div class="hanabi-bottom-bar">
+        <div class="hanabi-controls">
+          <button type="button" id="hanabi-back-card" class="hanabi-chip" title="返回 3D 折纸贺卡">← 贺卡</button>
+          <button type="button" id="hanabi-next-act" class="hanabi-chip" title="切换烟花章节"><span id="hanabi-act-name">金穗齐鸣</span> ↻</button>
+          <button type="button" id="hanabi-toggle-dialogue" class="hanabi-chip" title="显示或隐藏对白">对白</button>
+        </div>
+        <button id="tree-invitation" class="hanabi-enter">极光树 <span aria-hidden="true">↗</span></button>
+      </div>
+      <p id="live-status" class="hanabi-status" role="status"></p>
+      <button id="retry-show" class="hanabi-retry" hidden>重新载入烟花</button>
+      <button id="enable-motion" class="hanabi-retry" hidden>让烟花动起来</button>
+      <p id="guide-legend" class="hanabi-legend" hidden><span>主轨迹</span><span>分枝</span><span>再次分枝</span></p>
+    </section>
+
+    <!-- Legacy hidden forming view kept for compatibility -->
+    <section id="forming-view" class="view" aria-hidden="true" inert aria-label="星光成树与两封信">
+      <div class="scene-title"><p class="eyebrow">A LITTLE MAGIC, JUST FOR YOU</p><h1>让星光，慢慢长成一棵树。</h1><p id="formation-caption">从一颗星星开始，把温柔一点一点攒起来。</p></div>
+      <div id="gift-pair" class="gift-pair">
+        <button class="gift gift-one" data-letter="0" aria-label="打开第一封信"><span class="gift-name">第一封信</span></button>
+        <button class="gift gift-two" data-letter="1" aria-label="打开第二封信"><span class="gift-name">第二封信</span></button>
+      </div>
+      <button id="enter-gallery" class="pill-button scene-next">去极光下，收藏我们的回忆</button>
+    </section>
+
+    <!-- STAGE 3: Polar Night Aurora Photo Christmas Tree -->
+    <section id="gallery-view" class="view" aria-hidden="true" inert aria-label="极地极夜圣诞树">
+      <div class="gallery-copy">
+        <p class="eyebrow">POLAR NIGHT · WHERE MEMORIES GLOW</p>
+        <h1>把回忆，<br>挂在极光里。</h1>
+        <p>每一张照片，<br>都是舍不得忘记的一天。</p>
+        <p id="photo-count" class="photo-count">留一些位置，给我们的照片</p>
+      </div>
+      <div class="gallery-controls">
+        <button id="expand-button" class="pill-button"><svg><use href="#i-star"/></svg><span>展开星光</span></button>
+        <button id="add-photos" class="pill-button secondary"><svg><use href="#i-photo"/></svg>挂上照片</button>
+      </div>
+      <p class="gallery-hint">拖动旋转 · 滚轮或双指开合 · 轻触照片放大</p>
+      <button class="small-link second-letter" data-letter="1">第二封信</button>
+      <button id="back-to-letters" class="small-link back-to-letters">第一封信</button>
+    </section>
+  </main>
+
+  <footer id="journey-footer" class="journey-footer">
+    <button id="back-button" class="icon-button" aria-label="返回上一幕"><svg><use href="#i-back"/></svg></button>
+    <nav aria-label="冬夜旅程">
+      <button data-go="seal">折纸贺卡</button><span></span>
+      <button data-go="castle">湖上花火</button><span></span>
+      <button data-go="gallery">极光圣诞树</button>
+    </nav>
+    <button id="credits-button" class="small-link">关于</button>
+  </footer>
+
+  <div id="status-message" class="toast" role="status" aria-live="polite"></div>
+  <div id="render-warning" class="render-warning" hidden></div>
+  <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden>
+  <input id="music-input" type="file" accept="audio/*" hidden>
+
+  <!-- Pull-Out Card #1 Interactive Showcase Dialog (Image 2 Polaroid Christmas Card + 3D Flip Back) -->
+  <dialog id="christmas-card-dialog" class="polaroid-dialog" aria-label="第一张抽出贺卡 · Merry Christmas">
+    <div class="polaroid-shell">
+      <button class="close-dialog" aria-label="放回折纸信袋"><svg><use href="#i-close"/></svg></button>
+      <div class="polaroid-scene">
+        <div id="polaroid-card-3d" class="polaroid-card-3d">
+          <div class="polaroid-face polaroid-front">
+            <img src="assets/merry-christmas-card.webp" alt="Merry Christmas Warm & Cozy, Dec 2026 油画拍立得贺卡">
+          </div>
+          <div class="polaroid-face polaroid-back">
+            <div class="polaroid-back-frame">
+              <p class="eyebrow">CARD 01 · HANDWRITTEN WINTER NOTE</p>
+              <h3 id="polaroid-letter-title">给你的圣诞悄悄话</h3>
+              <div id="polaroid-letter-body" class="back-body">愿今年冬天也被温柔照亮，
+所有的星光、烟火和极光，
+都替我留在你眼底。
+
+点击右上角「写信」可以自由修改这封手写信。</div>
+              <p id="polaroid-letter-sign" class="back-sign">— Warm &amp; Cozy, Dec 2026</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="polaroid-bar">
+        <button type="button" id="flip-polaroid-btn" class="polaroid-btn">翻看背面手写信 ↻</button>
+        <button type="button" id="polaroid-to-hanabi" class="polaroid-btn accent">去看湖上花火 →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="letter-dialog" class="letter-dialog"><button class="close-dialog" aria-label="收起信件"><svg><use href="#i-close"/></svg></button><div class="letter-paper"><p class="eyebrow">A LETTER UNDER THE STARS</p><h2 id="letter-title"></h2><div class="letter-rule"></div><div id="letter-body"></div><p id="letter-signature"></p><span class="letter-star">✧</span></div></dialog>
+  <dialog id="photo-dialog" class="photo-dialog"><button class="close-dialog" aria-label="关闭照片"><svg><use href="#i-close"/></svg></button><figure><img id="large-photo" alt=""><figcaption id="large-caption"></figcaption></figure><div class="photo-navigation"><button id="previous-photo">上一张</button><span id="photo-position"></span><button id="next-photo">下一张</button></div></dialog>
+  <dialog id="editor-dialog" class="editor-dialog"><button class="close-dialog" aria-label="关闭编辑"><svg><use href="#i-close"/></svg></button><header><p class="eyebrow">MAKE IT YOURS</p><h2>把想说的话，写在这里。</h2><p>信纸支持自由书写。照片保存在本机，也会同步到第一张贺卡背面与极光圣诞树。</p></header><form id="letter-form">
+    <div class="form-row"><label>收信人的称呼<input id="edit-recipient" maxlength="24"></label><label>你的落款<input id="edit-sender" maxlength="40"></label></div>
+    <label>第一封信的标题（同步至贺卡一背面）<input id="edit-title-0" maxlength="24"></label><label>第一封信<textarea id="edit-body-0" rows="6" maxlength="6000"></textarea></label>
+    <label>第二封信的标题<input id="edit-title-1" maxlength="24"></label><label>第二封信<textarea id="edit-body-1" rows="6" maxlength="6000"></textarea></label>
+    <section class="editor-section"><h3>把照片挂上极光树</h3><p>可选多张照片，点开后查看原始比例。照片仅保存在当前浏览器中。</p><button type="button" id="editor-add-photos" class="editor-button">选择照片</button><div id="photo-list" class="photo-list"></div></section>
+    <section class="editor-section scene-music-section"><h3>每一幕，都有它的旋律</h3><p id="music-description">折纸贺卡、湖上花火与极光树拥有各自的配乐。</p>
+      <div class="scene-music-row"><div class="scene-music-copy"><h4>折纸贺卡 · Hedwig’s Theme</h4><p id="music-file-name-seal" class="file-status">尚未添加音乐</p></div><button type="button" id="editor-music-seal" class="editor-button">选择贺卡音乐</button></div>
+      <div class="scene-music-row"><div class="scene-music-copy"><h4>湖上花火 · Another Day of Sun</h4><p id="music-file-name-castle" class="file-status">尚未添加烟花音乐</p></div></div>
+      <div class="scene-music-row"><div class="scene-music-copy"><h4>极地极夜圣诞树 · First Love</h4><p id="music-file-name-tree" class="file-status">尚未添加圣诞树音乐</p></div><button type="button" id="editor-music-tree" class="editor-button">选择圣诞树音乐</button></div>
+      <label class="volume-label">音乐音量<input id="music-volume" type="range" min="0" max="0.8" step="0.05" value="0.35"></label>
+    </section>
+    <div class="editor-actions"><button type="submit" class="editor-button primary">保存这封信</button></div>
+  </form></dialog>
+  <dialog id="credits-dialog" class="credits-dialog"><button class="close-dialog" aria-label="关闭说明"><svg><use href="#i-close"/></svg></button><p class="eyebrow">ABOUT THIS WINTER ORIGAMI LETTER</p><h2>冬日折纸贺卡 · 湖上花火与极光树</h2><p>第一幕采用 3D 棉纸纸雕与立体折纸工艺渲染，致敬并基于开源项目 3d-card-master（PolyForm Noncommercial 1.0.0）扩展，加入折纸千纸鹤与三张可抽出立体卡片。</p><p>第二幕融合湖畔近景双人背影、动态环境光随烟花实时映照及河畔轻柔对白，呈现五章 95.54 秒实时湖上花火大会。</p><p>第三幕为可交互 3D 极地极夜极光照片树，支持自定义上传最多 36 张照片与本地保存。</p></dialog>
+
+  <script src="settings.js"></script>
+  <script src="sky.js"></script>
+  <script src="tree.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

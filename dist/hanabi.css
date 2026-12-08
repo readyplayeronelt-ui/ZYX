@@ -1,0 +1,237 @@
+#hanabi-screen{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hanabi-engine{position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;overflow:hidden}
+body[data-stage=castle] #hanabi-screen{display:block}
+body[data-stage=castle] #sky-canvas,body[data-stage=castle] .scene-vignette{visibility:hidden}
+body[data-stage=castle] .journey-footer{display:none}
+body[data-stage=castle] .topbar{color:#f3ecdf}
+body[data-stage=castle] .topbar .brand,body[data-stage=castle] .topbar .tools{opacity:.82}
+
+.hanabi-bottom-bar{
+  pointer-events:none;
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:max(2%, env(safe-area-inset-bottom), 10px);
+  z-index:6;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.hanabi-controls{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+}
+.hanabi-chip{
+  color:#efe6d6;
+  font:11px/1.35 var(--sans);
+  letter-spacing:.03em;
+  background:rgba(12,24,42,.56);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(218,204,174,.32);
+  border-radius:999px;
+  padding:6px 9px;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,opacity .2s ease;
+}
+.hanabi-chip:hover{
+  background:rgba(28,44,68,.78);
+  border-color:rgba(236,216,174,.65);
+}
+.hanabi-enter{
+  pointer-events:auto;
+  position:static;
+  flex-shrink:0;
+  color:#f6efe2;
+  font:11px/1.35 var(--sans);
+  letter-spacing:.05em;
+  background:rgba(16,32,54,.68);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(226,204,158,.46);
+  border-radius:999px;
+  padding:6px 11px;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .22s ease,border-color .22s ease,transform .22s ease;
+}
+.hanabi-enter:hover{background:rgba(30,48,74,.86);border-color:rgba(242,222,178,.78);transform:translateY(-1px)}
+.hanabi-enter span{margin-left:3px;color:#e6d0ac}
+.hanabi-retry{pointer-events:auto;position:absolute;color:#f4eddf;font:12px/1.5 var(--sans);letter-spacing:.08em;background:rgba(12,24,42,.62);backdrop-filter:blur(8px);border:1px solid rgba(218,204,174,.38);border-radius:999px;padding:7px 14px;cursor:pointer}
+
+.hanabi-status,.hanabi-legend{position:absolute;left:50%;transform:translateX(-50%);text-align:center;color:#f1e8d7;font:12px/1.6 var(--sans);z-index:6}
+.hanabi-status{bottom:32%}.hanabi-status:empty{display:none}
+.hanabi-retry{left:50%;bottom:30%;transform:translateX(-50%);z-index:6}
+.hanabi-legend{top:72px;white-space:nowrap}.hanabi-legend span{margin:0 7px}
+.hanabi-legend span:before{display:inline-block;content:"";width:14px;height:2px;margin-right:4px;vertical-align:middle;background:#edb45e}
+.hanabi-legend span:nth-child(2):before{background:#62d4e0}.hanabi-legend span:nth-child(3):before{background:#dcd5ff}
+
+/* ── Lakeside Couple Foreground Silhouette & Balanced Dialogue Bubbles ── */
+.lakeside-couple-stage{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:4;
+  overflow:hidden;
+  --fw-glow-rgb: 162, 198, 255;
+  --fw-glow-a: 0.30;
+}
+
+/* Soft dark riverbank grounding at very bottom edge so picnic blanket sits naturally by the lake */
+.riverbank-ground{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:14%;
+  background:
+    radial-gradient(ellipse 72% 78% at 50% 100%, rgba(5, 9, 20, 0.88) 0%, rgba(6, 11, 24, 0.62) 55%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, rgba(5, 8, 18, 0.68) 62%, rgba(4, 7, 15, 0.92) 100%);
+}
+
+/* Warm ambient fireworks wash kissing the couple from above */
+.couple-figure-wrap{
+  position:absolute;
+  left:50%;
+  bottom:3.8%;
+  transform:translateX(-50%);
+  width:57%;
+  max-width:248px;
+  display:flex;
+  justify-content:center;
+  pointer-events:auto;
+  cursor:pointer;
+}
+.couple-figure{
+  width:100%;
+  height:auto;
+  display:block;
+  filter:
+    brightness(0.84)
+    contrast(1.06)
+    saturate(0.92)
+    drop-shadow(0 -3px 12px rgba(var(--fw-glow-rgb), var(--fw-glow-a)))
+    drop-shadow(0 8px 16px rgba(2, 5, 12, 0.82));
+  transform-origin:50% 100%;
+  animation: coupleGentleBreath 6.4s ease-in-out infinite;
+  transition: filter 0.35s ease;
+}
+@keyframes coupleGentleBreath {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1.2px) scale(1.004); }
+}
+
+/* Refined, modest, unobtrusive dialogue bubbles positioned below the 64.5% horizon line */
+.hanabi-bubble{
+  position:absolute;
+  max-width:44%;
+  padding:6px 10px;
+  border-radius:12px;
+  background:rgba(10, 17, 34, 0.50);
+  backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);
+  border:1px solid rgba(244, 230, 202, 0.24);
+  box-shadow:
+    0 6px 18px rgba(3, 6, 16, 0.38),
+    inset 0 1px 0 rgba(255, 248, 232, 0.14);
+  color:rgba(248, 242, 230, 0.94);
+  font:400 clamp(10.5px, 1.38vh, 12px)/1.48 "PingFang SC", "Microsoft YaHei", var(--sans, sans-serif);
+  letter-spacing:0.025em;
+  text-shadow:0 1px 4px rgba(0, 0, 0, 0.45);
+  opacity:0;
+  transform:translateY(7px) scale(0.97);
+  transition:opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events:none;
+}
+.hanabi-bubble::after{
+  content:"";
+  position:absolute;
+  width:7px;
+  height:7px;
+  background:rgba(10, 17, 34, 0.56);
+  border-right:1px solid rgba(244, 230, 202, 0.24);
+  border-bottom:1px solid rgba(244, 230, 202, 0.24);
+  transform:rotate(45deg);
+}
+
+.hanabi-bubble.boy{
+  left:3.2%;
+  bottom:24.8%;
+  max-width:44%;
+  text-wrap:balance;
+  border-bottom-right-radius:4px;
+}
+.hanabi-bubble.boy::after{
+  right:14px;
+  bottom:-4px;
+}
+
+.hanabi-bubble.girl{
+  right:3.2%;
+  bottom:21.6%;
+  border-bottom-left-radius:4px;
+}
+.hanabi-bubble.girl::after{
+  left:14px;
+  bottom:-4px;
+}
+
+.hanabi-bubble.visible{
+  opacity:0.93;
+  transform:translateY(0) scale(1);
+}
+.lakeside-couple-stage.dialogue-hidden .hanabi-bubble{
+  opacity:0 !important;
+  transform:translateY(6px) scale(0.96) !important;
+}
+
+/* Vertical 390x844 framing matched to the original lake fireworks camera */
+body[data-stage=castle] {
+  --hanabi-width: min(100vw, calc(100vh * 390 / 844));
+  --hanabi-height: min(100vh, calc(100vw * 844 / 390));
+}
+@supports (height: 100dvh) {
+  body[data-stage=castle] {
+    --hanabi-width: min(100vw, calc(100dvh * 390 / 844));
+    --hanabi-height: min(100dvh, calc(100vw * 844 / 390));
+  }
+}
+body[data-stage=castle] #hanabi-screen,
+body[data-stage=castle] #castle-view {
+  inset:0;
+  margin:auto;
+  width:var(--hanabi-width);
+  height:var(--hanabi-height);
+}
+body[data-stage=castle] .night-gradient {
+  background:
+    linear-gradient(90deg, #070b1566, transparent 43% 57%, #070b1566),
+    linear-gradient(180deg, #0b0e1d, rgb(var(--hanabi-surround, 29 34 52)) 62%, #0c1121);
+}
+body[data-stage=castle] .topbar {
+  width:var(--hanabi-width);
+  height:70px;
+  top:calc((100% - var(--hanabi-height)) / 2);
+  margin-inline:auto;
+  padding:0 16px;
+}
+body[data-stage=castle] .brand {gap:7px}
+body[data-stage=castle] .brand span {font-size:10px;letter-spacing:1.5px}
+body[data-stage=castle] .brand svg {width:19px;height:19px}
+body[data-stage=castle] .tools {gap:6px}
+body[data-stage=castle] .tools .icon-button {width:34px;height:34px}
+body[data-stage=castle] .tools .icon-button svg {width:17px;height:17px}
+body[data-stage=castle] .tools .text-button {padding:8px 11px;font-size:12px;gap:6px}
+body[data-stage=castle] .tools .text-button svg {width:13px;height:13px}
+
+@media(max-height:660px) and (min-aspect-ratio:390/844) {
+  body[data-stage=castle] .topbar {height:52px;padding-inline:8px}
+  body[data-stage=castle] .brand span {display:none}
+  .hanabi-bubble {font-size:10px;padding:5px 8px}
+  .hanabi-enter {right:8px;bottom:8px;font-size:11px;padding:6px 10px}
+  .hanabi-controls {left:8px;bottom:8px}
+  .hanabi-chip {font-size:10.5px;padding:5px 8px}
+}

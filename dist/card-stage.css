@@ -1,0 +1,430 @@
+/* ── Stage 1: 3D Cotton-Paper Origami Greeting Card & Pull-Out Dock ── */
+body[data-stage="seal"] {
+  background: radial-gradient(circle at 50% 38%, #fbf9f4 0%, #f3eee5 56%, #e8e0d3 100%);
+  color: #3a2f26;
+}
+body[data-stage="seal"] #world,
+body[data-stage="seal"] #sky-canvas,
+body[data-stage="seal"] .scene-vignette {
+  opacity: 0;
+  pointer-events: none;
+}
+body[data-stage="seal"] .topbar {
+  color: #4c3e32;
+}
+body[data-stage="seal"] .topbar .brand,
+body[data-stage="seal"] .topbar .icon-button,
+body[data-stage="seal"] .topbar .text-button {
+  color: #4c3e32;
+  background: rgba(255, 252, 246, 0.72);
+  border-color: rgba(164, 138, 98, 0.28);
+  box-shadow: 0 4px 16px rgba(90, 72, 48, 0.08);
+  backdrop-filter: blur(10px);
+}
+body[data-stage="seal"] .topbar .icon-button:hover,
+body[data-stage="seal"] .topbar .text-button:hover,
+body[data-stage="seal"] .topbar .brand:hover {
+  background: rgba(255, 252, 246, 0.96);
+  border-color: rgba(186, 150, 88, 0.55);
+}
+body[data-stage="seal"] .journey-footer {
+  display: none;
+}
+
+#seal-view {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 52px 18px 18px;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(255, 253, 248, 0.92), rgba(242, 236, 226, 0.96) 62%, rgba(230, 221, 207, 1) 100%);
+  overflow: hidden;
+}
+
+.origami-header {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  pointer-events: none;
+  margin-top: 0;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.origami-header .eyebrow {
+  margin: 0;
+  font: 500 10.5px/1.4 var(--sans, system-ui, sans-serif);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #9b7d4e;
+}
+.origami-header h1 {
+  margin: 4px 0 2px;
+  font: 600 clamp(20px, 2.8vw, 27px)/1.28 "Songti SC", "Noto Serif SC", Georgia, serif;
+  color: #3b2e24;
+  letter-spacing: 0.08em;
+}
+.origami-header h1 i {
+  font-style: italic;
+  font-weight: 400;
+  color: #a98349;
+  margin-right: 6px;
+}
+.origami-header .sub {
+  margin: 0;
+  font: 400 12.5px/1.5 var(--sans, system-ui, sans-serif);
+  color: #7c6958;
+  letter-spacing: 0.06em;
+}
+
+#origami-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#origami-stage.dragging {
+  cursor: grabbing;
+}
+#origami-stage.hover-card {
+  cursor: pointer;
+}
+#origami-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Fallback flat preview if WebGL unavailable */
+.origami-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+#origami-stage.is-flat .origami-fallback {
+  display: flex;
+}
+#origami-stage.is-flat #origami-canvas {
+  display: none;
+}
+.origami-fallback img {
+  max-height: 62vh;
+  max-width: 80vw;
+  border-radius: 6px;
+  box-shadow: 0 20px 46px rgba(60, 44, 28, 0.22);
+}
+
+/* Bottom control dock: closed vs opened pull-out origami tabs */
+.origami-dock {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(760px, 96vw);
+  margin-bottom: max(4px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.origami-hint {
+  margin: 0;
+  font: 400 12px/1.5 var(--sans, system-ui, sans-serif);
+  color: #7d6b59;
+  letter-spacing: 0.05em;
+  text-align: center;
+  background: rgba(252, 249, 243, 0.72);
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 152, 108, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.origami-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.card-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 146, 86, 0.42);
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.94), rgba(246, 239, 227, 0.94));
+  color: #3f3126;
+  font: 500 13px/1.3 var(--sans, system-ui, sans-serif);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(78, 58, 36, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+.card-dock-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(196, 152, 74, 0.78);
+  box-shadow: 0 12px 26px rgba(78, 58, 36, 0.18);
+}
+.card-dock-btn.primary {
+  background: linear-gradient(180deg, #b88b47, #966d32);
+  color: #fffcf6;
+  border-color: rgba(150, 109, 50, 0.85);
+}
+.card-dock-btn.primary:hover {
+  background: linear-gradient(180deg, #c69852, #a27738);
+}
+.card-dock-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+}
+
+/* Three Origami Pull-Out Card Selector Pills (appear smoothly when card opens) */
+.pullout-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#seal-view[data-card-open="true"] .pullout-tray {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+#seal-view[data-card-open="true"] .origami-header {
+  opacity: 0.88;
+  transform: translateY(-4px);
+}
+
+.pullout-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 15px 9px 11px;
+  border-radius: 14px;
+  border: 1px solid rgba(188, 154, 96, 0.38);
+  background: rgba(255, 252, 246, 0.88);
+  backdrop-filter: blur(12px);
+  color: #3d3025;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(72, 54, 34, 0.1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+}
+.pullout-pill:hover,
+.pullout-pill.is-hovered {
+  transform: translateY(-4px);
+  border-color: rgba(196, 148, 66, 0.85);
+  background: rgba(255, 253, 249, 0.98);
+  box-shadow: 0 14px 28px rgba(72, 54, 34, 0.18);
+}
+.pullout-pill .pill-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #d7b268, #b0843c);
+  color: #fffdf8;
+  font: 600 11px/1 Georgia, serif;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.pullout-pill .pill-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.pullout-pill strong {
+  font: 600 13px/1.25 var(--sans, system-ui, sans-serif);
+  color: #35281e;
+}
+.pullout-pill small {
+  font: 400 10.5px/1.2 var(--sans, system-ui, sans-serif);
+  color: #8a7560;
+}
+
+/* ── Pull-Out Card #1 Showcase Dialog (Image 2 Polaroid Merry Christmas Card + Flip to Letter) ── */
+.polaroid-dialog {
+  width: min(500px, 94vw);
+  max-height: 92vh;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  color: #3b2f26;
+}
+.polaroid-dialog::backdrop {
+  background: rgba(16, 14, 18, 0.72);
+  backdrop-filter: blur(10px);
+}
+.polaroid-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.polaroid-dialog .close-dialog {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  z-index: 10;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 224, 194, 0.45);
+  background: rgba(28, 22, 20, 0.76);
+  color: #f8f2e6;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.polaroid-dialog .close-dialog svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.polaroid-scene {
+  width: min(410px, 86vw);
+  aspect-ratio: 3 / 4;
+  perspective: 1400px;
+}
+.polaroid-card-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 10px;
+}
+.polaroid-card-3d.flipped {
+  transform: rotateY(180deg);
+}
+.polaroid-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(240, 224, 194, 0.35);
+}
+.polaroid-front {
+  background: #f5eee2;
+}
+.polaroid-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.polaroid-back {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 30% 20%, #fffdf8, #f3ebdc 72%, #e9dec9 100%);
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(196, 162, 102, 0.45);
+}
+.polaroid-back-frame {
+  height: 100%;
+  border: 1px solid rgba(190, 156, 98, 0.35);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+.polaroid-back .eyebrow {
+  margin: 0;
+  font: 500 10px/1.4 Georgia, serif;
+  letter-spacing: 0.22em;
+  color: #a68248;
+  text-transform: uppercase;
+}
+.polaroid-back h3 {
+  margin: 0;
+  font: 600 20px/1.35 "Songti SC", "Noto Serif SC", serif;
+  color: #3a2d22;
+}
+.polaroid-back .back-body {
+  flex: 1;
+  font: 400 14px/1.9 "Songti SC", "Microsoft YaHei", serif;
+  color: #4f4034;
+  white-space: pre-wrap;
+}
+.polaroid-back .back-sign {
+  margin: 0;
+  text-align: right;
+  font: italic 14px/1.5 Georgia, "Songti SC", serif;
+  color: #8b6a3b;
+}
+
+.polaroid-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.polaroid-btn {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 212, 168, 0.45);
+  background: rgba(250, 245, 236, 0.92);
+  color: #3c2f24;
+  font: 500 12.5px/1.3 var(--sans, system-ui, sans-serif);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.polaroid-btn:hover {
+  transform: translateY(-1px);
+  background: #fffdf8;
+}
+.polaroid-btn.accent {
+  background: linear-gradient(180deg, #c2934b, #9c7233);
+  color: #fffdf8;
+  border-color: rgba(196, 148, 72, 0.85);
+}
+
+@media (max-width: 640px) {
+  #seal-view {
+    padding: 58px 12px 16px;
+  }
+  .pullout-pill {
+    padding: 7px 11px 7px 9px;
+    gap: 7px;
+  }
+  .pullout-pill strong {
+    font-size: 12px;
+  }
+  .pullout-pill small {
+    font-size: 10px;
+  }
+}

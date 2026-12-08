@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420" role="img" aria-labelledby="title desc">
+  <title id="title">Three friends in burgundy and gold</title>
+  <desc id="desc">An original vector portrait of Hermione with a book, Harry with round glasses, and red-haired Ron. Warm ink outlines, gold and burgundy scarves, and a transparent background.</desc>
+  <defs>
+    <linearGradient id="robe" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#4b4650"/><stop offset=".48" stop-color="#32323c"/><stop offset="1" stop-color="#20232d"/></linearGradient>
+    <linearGradient id="robeLight" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55505a"/><stop offset="1" stop-color="#30303b"/></linearGradient>
+    <linearGradient id="wine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#aa4c4e"/><stop offset=".5" stop-color="#8e303e"/><stop offset="1" stop-color="#61242e"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f3d190"/><stop offset=".6" stop-color="#d7ad65"/><stop offset="1" stop-color="#b98d4f"/></linearGradient>
+    <radialGradient id="skin" cx=".4" cy=".35" r=".8"><stop stop-color="#ffe6c2"/><stop offset=".6" stop-color="#edc298"/><stop offset="1" stop-color="#ce986e"/></radialGradient>
+    <radialGradient id="skinRosy" cx=".4" cy=".35" r=".8"><stop stop-color="#ffe4bf"/><stop offset=".65" stop-color="#efc197"/><stop offset="1" stop-color="#d69978"/></radialGradient>
+    <linearGradient id="brownHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#936348"/><stop offset=".4" stop-color="#72482f"/><stop offset="1" stop-color="#4e3428"/></linearGradient>
+    <linearGradient id="blackHair" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#51453b"/><stop offset=".45" stop-color="#342c2a"/><stop offset="1" stop-color="#211e22"/></linearGradient>
+    <linearGradient id="redHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d89b60"/><stop offset=".45" stop-color="#b76c39"/><stop offset="1" stop-color="#864628"/></linearGradient>
+    <linearGradient id="book" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#50726e"/><stop offset="1" stop-color="#2d4a49"/></linearGradient>
+    <radialGradient id="blush"><stop stop-color="#d88878" stop-opacity=".45"/><stop offset="1" stop-color="#dc9a81" stop-opacity="0"/></radialGradient>
+    <filter id="softShadow" x="-.1" y="-.1" width="1.2" height="1.25"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feOffset in="blur" dx="0" dy="3" result="offset"/><feFlood flood-color="#271a1d" flood-opacity=".2" result="shadowColour"/><feComposite in="shadowColour" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g filter="url(#softShadow)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A continuous ivory cut edge keeps the tiny illustration legible on paper. -->
+    <path d="M39 371Q40 328 71 302Q59 276 66 252Q48 226 66 202Q56 177 72 157Q65 125 85 114Q85 86 111 80Q128 62 153 76Q179 65 195 85Q216 94 217 120L230 128Q228 99 244 81L236 69L263 71L273 52L289 64L313 52L320 66L344 65L340 82Q366 104 367 129Q381 96 407 91Q426 75 445 87Q476 76 492 100Q518 106 526 130Q549 145 538 171Q554 193 541 216Q546 242 524 262L531 301Q561 324 564 367L557 391Q536 403 510 396Q485 409 460 400Q435 409 412 398Q387 411 367 399Q341 409 318 400Q291 412 267 399Q238 411 217 400Q191 409 169 399Q142 411 118 400Q90 409 71 398Q49 399 39 383Z" fill="#fffbeb" stroke="#fffbeb" stroke-width="9"/>
+
+    <!-- Hermione: broad soft curls, a warm oval face and a well-loved book. -->
+    <g stroke="#4e332a" stroke-width="2.4">
+      <path d="M89 111Q81 85 112 84Q128 68 152 81Q179 70 194 91Q217 97 210 122Q237 137 220 161Q239 180 220 202Q235 223 214 245Q224 269 204 285Q211 307 184 316L92 310Q68 304 79 280Q55 267 75 241Q52 225 72 203Q57 181 74 163Q66 143 87 133Z" fill="url(#brownHair)"/>
+      <path d="M71 375Q72 315 107 289L131 276L166 277L197 291Q226 317 232 380Q189 396 152 385Q107 398 71 375Z" fill="url(#robeLight)"/>
+      <path d="M133 240L130 279Q146 295 169 276L166 239Z" fill="url(#skin)"/>
+      <path d="M120 276L146 303L124 320L103 293Z" fill="#d8d1bb"/><path d="M173 275L148 303L168 319L196 291Z" fill="#e7dfc9"/>
+      <path d="M89 170Q91 128 128 120Q165 112 193 147L191 206Q183 240 151 254Q121 249 101 221Z" fill="url(#skinRosy)"/>
+      <ellipse cx="108" cy="204" rx="20" ry="15" fill="url(#blush)" stroke="none"/><ellipse cx="179" cy="204" rx="19" ry="14" fill="url(#blush)" stroke="none"/>
+      <path d="M111 175Q123 170 130 176M161 176Q170 170 179 176" fill="none" stroke-width="2.6"/>
+      <path d="M116 185q7-7 12 0M163 185q7-7 12 0" fill="none" stroke="#43312b" stroke-width="3.3"/>
+      <path d="M146 185L143 203L149 205" fill="none" stroke="#b37a58" stroke-width="1.6"/>
+      <path d="M134 218Q146 228 160 217" fill="none" stroke="#95554c" stroke-width="2.5"/>
+      <path d="M92 184Q77 168 93 143Q88 118 117 110Q133 95 159 111Q184 109 198 138Q209 165 187 186Q187 153 175 141Q148 151 125 128Q116 147 97 153Z" fill="url(#brownHair)"/>
+      <g fill="none" stroke="#b1815b" stroke-width="1.6" opacity=".68"><path d="M94 125q-17 22 0 40m17-58q-2 23 22 27m9-29q12 20 28 20m22 19q18 21 0 43M79 185q-10 21 5 36m-4 15q-14 21 4 33m-1 15q4 14 17 15m102-97q15 18 1 34m7 3q9 21-8 35m-5 10q8 17-5 26"/></g>
+      <path d="M112 272Q144 291 180 271L188 291Q149 315 111 291Z" fill="url(#wine)"/>
+      <path d="M117 276L123 298L138 303L132 281Z" fill="url(#gold)" stroke="none"/><path d="M164 280L166 302L179 297L178 275Z" fill="url(#gold)" stroke="none"/>
+      <path d="M127 301L120 352L139 358L149 306Z" fill="url(#wine)"/><path d="M124 320L145 325L142 338L122 333Z" fill="url(#gold)" stroke="none"/>
+      <path d="M85 325Q96 337 100 361M199 320Q188 344 185 367" fill="none" stroke="#76717a" stroke-width="1.5"/>
+      <g transform="rotate(-9 154 342)"><path d="M107 307H183V381H107Q99 375 103 367V316Q103 310 107 307Z" fill="url(#book)"/><path d="M108 309V378M116 316H176V369H116Z" fill="none" stroke="#c4af72" stroke-width="1"/><path d="M109 378H184V384H110Q103 382 104 378Z" fill="#ddd3b5" stroke-width="1.6"/><path d="M128 340Q146 323 164 340Q146 358 128 340ZM146 329V351" fill="none" stroke="#bdac75" stroke-width="1.5"/><path d="M176 378v12l-5-4-5 4v-12" fill="#8d3540" stroke="none"/></g>
+      <path d="M98 348Q107 341 112 348L119 352Q121 358 115 361Q123 367 117 371L106 368Q97 364 98 348ZM193 341Q183 336 179 345L175 353Q173 360 179 360Q174 369 181 370L190 360Z" fill="url(#skin)" stroke-width="1.8"/>
+    </g>
+
+    <!-- Ron: a longer face, copper hair, freckles and an easy smile. -->
+    <g stroke="#513428" stroke-width="2.4">
+      <path d="M366 378Q367 314 403 288L423 272L475 276L506 295Q535 319 544 380Q502 396 465 387Q413 401 366 378Z" fill="url(#robe)"/>
+      <path d="M428 237L425 278Q449 294 473 276L470 236Z" fill="url(#skinRosy)"/>
+      <path d="M423 274L449 303L424 319L404 290Z" fill="#ded8c3"/><path d="M477 274L449 303L473 317L504 295Z" fill="#eee3ca"/>
+      <path d="M398 153Q386 121 414 109Q429 86 454 101Q481 91 495 117Q519 117 523 140L514 192L405 203Z" fill="url(#redHair)"/>
+      <path d="M405 170Q391 161 391 179Q393 194 406 198M509 167Q526 161 522 180Q520 194 508 197" fill="url(#skinRosy)"/>
+      <path d="M407 151Q447 124 502 152L510 198Q505 239 473 259Q444 269 418 242Q404 224 402 197Z" fill="url(#skinRosy)"/>
+      <ellipse cx="420" cy="209" rx="20" ry="15" fill="url(#blush)" stroke="none"/><ellipse cx="493" cy="209" rx="20" ry="15" fill="url(#blush)" stroke="none"/>
+      <path d="M414 176Q427 169 438 175M473 174Q486 167 496 175" fill="none" stroke="#94532d" stroke-width="2.6"/>
+      <ellipse cx="427" cy="188" rx="4" ry="5.6" fill="#557367" stroke="#473d32" stroke-width="1.3"/><ellipse cx="484" cy="187" rx="4" ry="5.6" fill="#557367" stroke="#473d32" stroke-width="1.3"/>
+      <circle cx="428" cy="186" r="1.2" fill="#fff9e8" stroke="none"/><circle cx="485" cy="185" r="1.2" fill="#fff9e8" stroke="none"/>
+      <path d="M454 187L449 207Q455 213 460 208" fill="none" stroke="#b88059" stroke-width="1.6"/>
+      <g fill="#b2734d" stroke="none"><circle cx="414" cy="202" r="1.5"/><circle cx="423" cy="207" r="1.4"/><circle cx="431" cy="202" r="1.4"/><circle cx="437" cy="209" r="1.3"/><circle cx="477" cy="204" r="1.4"/><circle cx="486" cy="208" r="1.5"/><circle cx="495" cy="202" r="1.5"/><circle cx="490" cy="215" r="1.2"/></g>
+      <path d="M439 227Q454 239 472 226" fill="none" stroke="#995648" stroke-width="2.6"/>
+      <path d="M399 166Q384 149 399 133L397 120L421 124Q422 103 442 105L453 95L461 111L479 101L482 118Q502 113 512 136L520 146L507 173L498 149Q477 163 450 142Q439 159 412 156L408 176Z" fill="url(#redHair)"/>
+      <g fill="none" stroke="#e6ae6e" stroke-width="1.5" opacity=".75"><path d="M407 139q20 7 36-17m6-4q7 20 31 25m-15-25q18 1 27 19m11 9-2 12"/></g>
+      <path d="M410 274Q447 294 484 272L493 294Q451 317 413 296Z" fill="url(#wine)"/>
+      <path d="M419 280L423 302L437 307L432 285Z" fill="url(#gold)" stroke="none"/><path d="M470 280L472 304L486 298L483 276Z" fill="url(#gold)" stroke="none"/>
+      <path d="M459 306L465 377L488 377L481 301Z" fill="url(#wine)"/><path d="M462 327L483 324L484 339L463 342ZM465 359L487 356L488 371L466 374Z" fill="url(#gold)" stroke="none"/>
+      <path d="M469 377v7m6-7v8m6-8v6m6-6v7" stroke="#b18353" stroke-width="1.4"/>
+      <path d="M394 318Q410 340 411 377M518 324Q504 350 506 378" fill="none" stroke="#77717a" stroke-width="1.5"/>
+      <path d="M396 350Q403 344 411 351L420 360Q424 366 418 369L403 365Z" fill="url(#skinRosy)" stroke-width="1.8"/>
+    </g>
+
+    <!-- Harry is set forward, with fine round spectacles and the familiar scar. -->
+    <g stroke="#3f302c" stroke-width="2.5">
+      <path d="M203 386Q204 313 251 280L274 268H320L346 281Q389 311 399 385Q359 400 303 388Q252 404 203 386Z" fill="url(#robe)"/>
+      <path d="M275 233L271 273Q294 290 321 272L319 231Z" fill="url(#skin)"/>
+      <path d="M269 271L296 299L272 321L245 288Z" fill="#eee7d4"/><path d="M324 270L296 299L322 318L350 288Z" fill="#ded7c2"/>
+      <path d="M288 299L305 300L309 316L296 333L285 317Z" fill="url(#wine)"/><path d="M289 314L305 309L307 316L292 321Z" fill="url(#gold)" stroke="none"/>
+      <path d="M238 150Q229 118 250 99L241 86L265 87L274 67L291 80L311 67L319 81L342 80L336 95Q361 108 362 140L347 183L251 186Z" fill="url(#blackHair)"/>
+      <path d="M244 160Q228 151 229 172Q231 187 244 190M349 159Q365 152 363 171Q361 185 349 190" fill="url(#skin)"/>
+      <path d="M247 138Q293 113 342 139L350 187Q348 225 321 247Q300 265 273 249Q245 231 242 192Z" fill="url(#skin)"/>
+      <ellipse cx="256" cy="205" rx="18" ry="15" fill="url(#blush)" stroke="none"/><ellipse cx="335" cy="205" rx="18" ry="15" fill="url(#blush)" stroke="none"/>
+      <path d="M255 167Q267 162 279 167M310 167Q321 161 334 166" fill="none" stroke="#4b3c33" stroke-width="2.6"/>
+      <ellipse cx="270" cy="183" rx="4.4" ry="5.9" fill="#5d7d5f" stroke="#293c31" stroke-width="1.2"/><ellipse cx="321" cy="182" rx="4.4" ry="5.9" fill="#5d7d5f" stroke="#293c31" stroke-width="1.2"/>
+      <circle cx="271" cy="181" r="1.4" fill="#fff9eb" stroke="none"/><circle cx="322" cy="180" r="1.4" fill="#fff9eb" stroke="none"/>
+      <path d="M293 187L289 205Q295 210 300 205" fill="none" stroke="#aa7758" stroke-width="1.6"/>
+      <path d="M281 224Q294 233 309 222" fill="none" stroke="#965a4f" stroke-width="2.4"/>
+      <g fill="none" stroke="#423c35" stroke-width="3"><circle cx="269" cy="184" r="21"/><circle cx="323" cy="183" r="21"/><path d="M290 182q6-5 12 0M248 180l-10-5m106 5 9-6"/></g>
+      <g fill="none" stroke="#fff8df" stroke-opacity=".65" stroke-width="1.3"><path d="M256 176q5-9 15-9M310 175q5-9 15-9"/></g>
+      <path d="M245 171Q231 158 239 140L232 128L246 118L247 102L268 106L277 91L292 103L310 90L319 104L339 99L337 115Q359 119 356 146L346 164L338 140Q328 153 317 142L304 131L289 153L283 135L268 150L265 134Q255 150 247 151Z" fill="url(#blackHair)"/>
+      <path d="m311 147-7 10 7-1-5 10" fill="none" stroke="#b46d57" stroke-width="1.8"/>
+      <g fill="none" stroke="#746049" stroke-width="1.4" opacity=".7"><path d="M248 129q13-15 27-16m15-1q13 1 25 14m16-10q12 7 14 19M257 118l8-4"/></g>
+      <path d="M255 270Q295 290 333 267L344 291Q300 315 253 294Z" fill="url(#wine)"/>
+      <path d="M263 276L269 300L285 305L279 282Z" fill="url(#gold)" stroke="none"/><path d="M317 277L320 303L335 296L331 271Z" fill="url(#gold)" stroke="none"/>
+      <path d="M270 303L259 380Q271 387 284 383L297 307Z" fill="url(#wine)"/><path d="M266 328L292 334L289 349L263 342ZM261 359L287 365L284 380L259 374Z" fill="url(#gold)" stroke="none"/>
+      <path d="M261 379v7m6-5v8m6-6v7m6-7v7" stroke="#aa824e" stroke-width="1.5"/>
+      <path d="M235 315Q247 344 245 381M366 314Q350 342 355 381" fill="none" stroke="#78737b" stroke-width="1.5"/>
+      <path d="M328 331L345 325L350 347L332 352Z" fill="#843744" stroke="#b99a61" stroke-width="1.2"/>
+      <path d="M337 333q9 0 7 7l-5 6-3-3 3-5-3-2" fill="none" stroke="#d4b676" stroke-width="1.5"/>
+      <path d="M358 353Q348 345 343 354L339 367Q343 375 352 368L364 363Z" fill="url(#skin)" stroke-width="1.8"/>
+      <path d="M346 359l18-49" fill="none" stroke="#6f4733" stroke-width="4"/><path d="m361 318 4-10" fill="none" stroke="#d3ac72" stroke-width="1.3"/>
+    </g>
+
+    <!-- Small sparks frame the group without an enclosing rectangular background. -->
+    <g fill="none" stroke="#c7a56b" stroke-width="1.5">
+      <path d="m67 102 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm470 135 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM207 75h10m-5-5v10M374 77h10m-5-5v10M558 282h8m-4-4v8M42 278h8m-4-4v8"/>
+    </g>
+    <g fill="#d5b77b"><circle cx="79" cy="77" r="1.7"/><circle cx="525" cy="108" r="1.5"/><circle cx="371" cy="103" r="1.3"/><circle cx="51" cy="250" r="1.5"/><circle cx="554" cy="230" r="1.4"/><circle cx="220" cy="102" r="1.1"/></g>
+  </g>
+</svg>
