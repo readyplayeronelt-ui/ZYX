@@ -319,12 +319,13 @@ export function createAuroraTreeScene(container, options = {}) {
   camera.position.set(0, 0, 118);
 
   const layout = new THREE.Group();
+  const snowFieldGroup = new THREE.Group();
   const treeGroup = new THREE.Group();
   const ribbonGroup = new THREE.Group();
   const coreGroup = new THREE.Group();
   const photoGroup = new THREE.Group();
   const snowGroup = new THREE.Group();
-  layout.add(treeGroup, ribbonGroup, coreGroup, photoGroup, snowGroup);
+  layout.add(snowFieldGroup, treeGroup, ribbonGroup, coreGroup, photoGroup, snowGroup);
   scene.add(layout);
 
   scene.add(new THREE.HemisphereLight(0xdce8ff, 0x221542, 1.6));
@@ -1041,6 +1042,100 @@ export function createAuroraTreeScene(container, options = {}) {
   ring2.rotation.set(-Math.PI * 0.34, -0.35, 0.4);
   coreGroup.add(ring2);
 
+  /* ── 4B. 3D Flat Snowfield Ground Plain (显现完整后展开的雪地平地场景 + 冰晶微闪) ── */
+  const snowPlaneUniforms = {
+    uTime: { value: 0 },
+    uReveal: { value: 0 },
+  };
+  const snowPlaneGeo = new THREE.PlaneGeometry(250, 150, 72, 48);
+  snowPlaneGeo.rotateX(-Math.PI / 2);
+  const spAttr = snowPlaneGeo.attributes.position;
+  for (let i = 0; i < spAttr.count; i++) {
+    const px = spAttr.getX(i);
+    const pz = spAttr.getZ(i);
+    const drift =
+      Math.sin(px * 0.055 + pz * 0.04) * 0.42 +
+      Math.cos(px * 0.11 - pz * 0.09) * 0.18;
+    spAttr.setY(i, drift);
+  }
+  snowPlaneGeo.computeVertexNormals();
+
+  const snowPlaneMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: snowPlaneUniforms,
+    vertexShader: `
+      varying vec3 vLocalPos;
+      varying vec3 vNormal;
+      void main() {
+        vLocalPos = position;
+        vNormal = normal;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uReveal;
+      varying vec3 vLocalPos;
+      varying vec3 vNormal;
+
+      void main() {
+        vec2 xz = vLocalPos.xz;
+        float distTree = length(xz * vec2(0.75, 1.15));
+        float fieldMask = exp(-pow(distTree / 74.0, 2.15));
+        if (fieldMask < 0.006 || uReveal < 0.005) discard;
+
+        float ridge = 0.5 + 0.5 * vNormal.x * 2.2 + 0.5 * sin(xz.x * 0.14 + xz.y * 0.18);
+        vec3 deepSnow = vec3(0.14, 0.13, 0.29);
+        vec3 frostSnow = vec3(0.62, 0.73, 0.94);
+        vec3 col = mix(deepSnow, frostSnow, clamp(0.28 + 0.34 * ridge, 0.0, 1.0));
+
+        // Luminous ice-blue & pearl reflection cast by the monumental Christmas tree onto the snow
+        float treePool = exp(-pow(length(xz) / 29.0, 1.65));
+        col += vec3(0.32, 0.60, 0.96) * treePool * 0.68;
+
+        // Warm golden-amber streetlamp light pool on the right snowfield where the couple stands
+        vec2 lampXZ = xz - vec2(31.0, 6.0);
+        float lampPool = exp(-pow(length(lampXZ * vec2(0.85, 1.25)) / 15.5, 1.7));
+        float lampFlicker = 0.95 + 0.05 * sin(uTime * 3.1);
+        col += vec3(1.00, 0.76, 0.36) * lampPool * 0.62 * lampFlicker;
+
+        float glint = pow(0.5 + 0.5 * sin(xz.x * 3.7 + uTime * 1.4) * cos(xz.y * 4.1 - uTime * 1.1), 16.0);
+        col += vec3(0.55, 0.72, 1.0) * glint * 0.35;
+
+        float waveMask = smoothstep(distTree / 88.0 - 0.15, distTree / 88.0 + 0.22, uReveal * 1.18);
+        float alpha = fieldMask * waveMask * uReveal * 0.84;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  });
+  const snowPlaneMesh = new THREE.Mesh(snowPlaneGeo, snowPlaneMat);
+  snowPlaneMesh.position.set(0, bottom - 0.65, 0);
+  snowFieldGroup.add(snowPlaneMesh);
+
+  const groundSparkCount = isNarrow() ? 900 : 1600;
+  const gsPos = new Float32Array(groundSparkCount * 3);
+  for (let i = 0; i < groundSparkCount; i++) {
+    const a = random() * Math.PI * 2;
+    const r = Math.pow(random(), 0.58) * 76;
+    gsPos[i * 3] = Math.cos(a) * r * 1.18;
+    gsPos[i * 3 + 1] = bottom - 0.35 + (random() - 0.5) * 0.45;
+    gsPos[i * 3 + 2] = Math.sin(a) * r * 0.78;
+  }
+  const groundSparkGeo = new THREE.BufferGeometry();
+  groundSparkGeo.setAttribute('position', new THREE.BufferAttribute(gsPos, 3));
+  const groundSparkMat = new THREE.PointsMaterial({
+    color: 0xe6f3ff,
+    size: 1.05,
+    map: iceGlowTex,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const groundSparks = new THREE.Points(groundSparkGeo, groundSparkMat);
+  snowFieldGroup.add(groundSparks);
+
   /* ── 5. 3D Falling Snow Motes Drifting Inside WebGL Depth ── */
   const snowCount = isNarrow() ? 650 : 1150;
   const snowPos = new Float32Array(snowCount * 3);
@@ -1150,6 +1245,7 @@ export function createAuroraTreeScene(container, options = {}) {
   let formation = 0;
   let formationStart = performance.now();
   let expansion = 0;
+  let groundReveal = 0;
   let elapsed = 0;
   let rafId = 0;
   let lastTime = 0;
@@ -1158,6 +1254,10 @@ export function createAuroraTreeScene(container, options = {}) {
   let ribbonSpinOffset = 0;
   let velY = 0;
   let velX = 0;
+
+  const projTop = new THREE.Vector3();
+  const projBase = new THREE.Vector3();
+  const projRight = new THREE.Vector3();
 
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -1168,8 +1268,15 @@ export function createAuroraTreeScene(container, options = {}) {
 
   function recalculateLayout() {
     const mobile = width < 700;
-    targetScale = Math.min(mobile ? 0.68 : 0.90, viewWidth / 58);
-    layoutTarget.set(0, -viewHeight * 0.015, 0);
+    if (expanded) {
+      targetScale = Math.min(mobile ? 0.72 : 0.90, viewWidth / 58);
+      layoutTarget.set(0, -viewHeight * 0.01, 0);
+    } else {
+      // Monumental, grand Christmas tree scale (~76% of screen height!), gently offset slightly left
+      // so the 1/6-scale couple & 1/4-scale streetlamp stand harmoniously on the right snowfield!
+      targetScale = Math.min(mobile ? 0.96 : 1.12, viewWidth / 45);
+      layoutTarget.set(mobile ? -viewWidth * 0.075 : -viewWidth * 0.055, viewHeight * 0.052, 0);
+    }
   }
 
   function resize() {
@@ -1186,14 +1293,19 @@ export function createAuroraTreeScene(container, options = {}) {
 
   function replayEntrance() {
     formation = 0;
+    groundReveal = 0;
     formationStart = performance.now();
     if (expanded) setExpanded(false);
+    recalculateLayout();
   }
 
   function setMode(nextMode, { animate = true } = {}) {
     mode = nextMode;
     if (animate) replayEntrance();
-    else formation = 1;
+    else {
+      formation = 1;
+      groundReveal = 1;
+    }
     recalculateLayout();
     canvas.style.cursor = 'grab';
   }
@@ -1203,6 +1315,7 @@ export function createAuroraTreeScene(container, options = {}) {
     if (expanded === next) return;
     expanded = next;
     if (expanded && formation < 0.95) formation = 1;
+    recalculateLayout();
     options.onExpandedChange?.(expanded);
   }
 
@@ -1430,8 +1543,40 @@ export function createAuroraTreeScene(container, options = {}) {
     }
     sp.needsUpdate = true;
 
+    // ── Snowfield Flat Ground & Live 1/6 Couple / 1/4 Streetlamp Metric Projection ──
+    const wantGround = formation >= 0.96 && !expanded ? 1 : 0;
+    groundReveal = THREE.MathUtils.damp(groundReveal, wantGround, wantGround ? 2.6 : 4.5, dt);
+    snowFieldGroup.visible = groundReveal > 0.005;
+    if (snowFieldGroup.visible) {
+      snowFieldGroup.rotation.set(rotationX * 0.45, 0, 0);
+      snowPlaneUniforms.uTime.value = elapsed;
+      snowPlaneUniforms.uReveal.value = groundReveal;
+      groundSparkMat.opacity = groundReveal * 0.55;
+    }
+
     updatePhotos(dt);
     renderer.render(scene, camera);
+
+    if (options.onSnowSceneFrame) {
+      projTop.set(0, bottom + height + 3.2, 0).applyMatrix4(layout.matrixWorld).project(camera);
+      projBase.set(0, bottom - 0.5, 0).applyMatrix4(layout.matrixWorld).project(camera);
+      projRight.set(maxRadius * 0.94, bottom - 0.5, 0).applyMatrix4(layout.matrixWorld).project(camera);
+
+      const topY = ((1 - projTop.y) * 0.5) * viewportHeight;
+      const baseY = ((1 - projBase.y) * 0.5) * viewportHeight;
+      const rightX = ((projRight.x + 1) * 0.5) * width;
+      const treeHeightPx = Math.max(180, baseY - topY);
+      const groundBottomPx = Math.max(58, viewportHeight - baseY);
+
+      options.onSnowSceneFrame({
+        ready: wantGround === 1,
+        reveal: groundReveal,
+        treeHeightPx,
+        groundBottomPx,
+        treeRightPx: rightX,
+        viewportWidth: width,
+      });
+    }
   }
 
   resize();
@@ -1484,6 +1629,10 @@ export function createAuroraTreeScene(container, options = {}) {
       treeMat.dispose();
       coreSphereGeo.dispose();
       coreSphereMat.dispose();
+      snowPlaneGeo.dispose();
+      snowPlaneMat.dispose();
+      groundSparkGeo.dispose();
+      groundSparkMat.dispose();
       snowGeo.dispose();
       snowMat.dispose();
       renderer.dispose();

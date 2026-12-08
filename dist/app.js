@@ -86,7 +86,46 @@
     return vcaLoading;
   }
 
-  /* ── Initialize Stage 3 Aurora Violet Sky + Upgraded Helical / Golden-Core Tree ── */
+  /* ── Initialize Stage 3 Aurora Violet Sky + Monumental Snowfield Tree + 1/6 Couple & 1/4 Lamp ── */
+  let snowSceneWasReady = false;
+  let snowDialogueTimers = [];
+  let snowDialogueMuted = false;
+
+  function clearSnowDialogueTimers() {
+    snowDialogueTimers.forEach(clearTimeout);
+    snowDialogueTimers = [];
+  }
+
+  function setSnowCoupleReady(ready) {
+    if (ready === snowSceneWasReady) return;
+    snowSceneWasReady = ready;
+    const stageEl = $('snow-couple-stage');
+    const boyEl = $('tree-bubble-boy');
+    const girlEl = $('tree-bubble-girl');
+    clearSnowDialogueTimers();
+    boyEl.classList.remove('visible');
+    girlEl.classList.remove('visible');
+
+    if (ready && stage === 'gallery') {
+      stageEl.classList.add('visible');
+      snowDialogueTimers.push(
+        setTimeout(() => {
+          if (snowSceneWasReady && stage === 'gallery') boyEl.classList.add('visible');
+        }, 850),
+        setTimeout(() => {
+          if (snowSceneWasReady && stage === 'gallery') girlEl.classList.add('visible');
+        }, 3150),
+      );
+    } else {
+      stageEl.classList.remove('visible');
+    }
+  }
+
+  $('snow-couple-figure-box')?.addEventListener('click', () => {
+    snowDialogueMuted = !snowDialogueMuted;
+    $('snow-couple-stage').classList.toggle('dialogue-muted', snowDialogueMuted);
+  });
+
   async function initAuroraTreeStage() {
     try {
       const [skyMod, treeMod] = await Promise.all([
@@ -94,6 +133,7 @@
         import('./aurora-tree.js'),
       ]);
       auroraSky = skyMod.createAuroraVioletSky($('aurora-sky-canvas'));
+      const galleryEl = $('gallery-view');
       tree = treeMod.createAuroraTreeScene($('tree-scene'), {
         onPhotoClick(photo) {
           const index = config.photos.findIndex((p) => p.id === photo.id);
@@ -103,6 +143,22 @@
           expanded = value;
           $('expand-button').querySelector('span').textContent = value ? '凝聚成树' : '展开星核';
           $('expand-button').setAttribute('aria-pressed', String(value));
+          if (value) setSnowCoupleReady(false);
+        },
+        onSnowSceneFrame(m) {
+          if (stage !== 'gallery') return;
+          const spriteH = m.treeHeightPx * 0.25625;
+          const spriteW = spriteH * (443 / 738);
+          // Place couple & streetlamp right beside the lower-right pine bough, reserving room for girl's bubble on the right
+          const minLeft = m.viewportWidth * 0.48;
+          const rightReserve = Math.max(spriteW * 0.86 + 18, spriteW * 0.38 + 144);
+          const maxLeft = Math.max(minLeft, m.viewportWidth - rightReserve);
+          const leftPx = Math.min(maxLeft, Math.max(minLeft, m.treeRightPx - spriteW * 0.06));
+
+          galleryEl.style.setProperty('--tree-h-px', `${m.treeHeightPx.toFixed(1)}px`);
+          galleryEl.style.setProperty('--snow-bottom-px', `${m.groundBottomPx.toFixed(1)}px`);
+          galleryEl.style.setProperty('--couple-left-px', `${leftPx.toFixed(1)}px`);
+          setSnowCoupleReady(m.ready);
         },
         onError() {
           $('render-warning').hidden = false;
@@ -223,6 +279,7 @@
       else b.removeAttribute('aria-current');
     });
 
+    if (next !== 'gallery') setSnowCoupleReady(false);
     if (next === 'seal') {
       sky.setMode('seal');
       auroraSky?.setPaused(true);
@@ -438,7 +495,10 @@
   $('retry-show').addEventListener('click', () => sky.player.toggle());
   $('enable-motion').addEventListener('click', () => { if (!sky.player.isPlaying()) sky.player.toggle(); });
   $('expand-button').addEventListener('click', () => tree.toggleExpanded());
-  $('replay-tree-btn').addEventListener('click', () => tree.replayEntrance());
+  $('replay-tree-btn').addEventListener('click', () => {
+    setSnowCoupleReady(false);
+    tree.replayEntrance();
+  });
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => showStage(b.dataset.go)));
 
   function openDialog(dialog) {
